@@ -80,6 +80,14 @@
     if (r.mode === 'all') {
       const [best, ...rest] = items;
       const step = best.first_step || '';
+      // Only recommend one answer when it clearly beats the next; otherwise the intent is ambiguous.
+      const clear = r.results.length === 1 || r.results[0].score >= 1.3 * r.results[1].score;
+      if (!clear) {
+        html = `<p class="count">Top matches for “${esc(q)}”</p>` + moreList(items, 5, 'More results') + missedLink(q);
+        if (r.results.length > 40) html += `<p class="meta">Showing the best 40. Add a word to narrow it down.</p>`;
+        view.innerHTML = html;
+        return;
+      }
       html = `<p class="count">Best match for “${esc(q)}”</p>
         <div class="start-here"><span class="start-label">Start here</span>
           <span class="type">${esc(best.type)}</span>
@@ -146,7 +154,7 @@
         .filter(r => r[1] && r[1] !== e.summary);
       html += `<section><h3>The field up close</h3><dl class="details">${rows.map(r => `<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl></section>`;
     }
-    const related = list(e.related).map(r => index.byId.get(r)).filter(Boolean);
+    const related = list(e.related).map(r => index.byId.get(r)).filter(r => r && !(e.url && normUrl(r.url) === normUrl(e.url)));
     if (related.length) html += `<section><h3>Explore further</h3><ul class="plain">${related.map(r => `<li><a href="#/e/${esc(r.id)}">${esc(r.title)}</a></li>`).join('')}</ul></section>`;
     const refs = list(e.reference_urls).map(safeUrl).filter(Boolean);
     if (refs.length) html += `<p class="meta">Sources: ${refs.map((u, i) => `<a href="${esc(u)}" rel="noopener">${esc(host(u))}${refs.length > 1 ? ' ' + (i + 1) : ''}</a>`).join(', ')}</p>`;
