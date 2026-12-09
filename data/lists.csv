@@ -1,0 +1,10 @@
+type,status,level,cost,region,priority,risk,intent
+Quick Guide,Draft,Beginner,Free,Global,1,None,Learn something
+Learning Path,Review,Intermediate,Free + paid options,US,2,Caution,Fix something
+Field Guide,Published,Advanced,Paid,AZ,3,High,Build something
+Resource,Archived,All levels,Library access,,,,Use AI
+Discovery,,,Variable/Mixed,,,,Find parts and tools
+,,,,,,,Explore careers
+,,,,,,,Money and life
+,,,,,,,Engineering
+,,,,,,,Discover

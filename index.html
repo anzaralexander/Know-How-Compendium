@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Know-How Compendium</title>
+  <meta name="description" content="Practical know-how for real-world goals: what exists, what's possible and where to start.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="#/">The Know-How Compendium</a>
+    <span class="beta">Student beta</span>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="hero" aria-label="Search">
+      <h1 id="page-title">What do you want to learn or do?</h1>
+      <p class="tagline">What exists. What's possible. Where to start.</p>
+      <form id="search-form" role="search" autocomplete="off">
+        <label for="q" class="visually-hidden">Search</label>
+        <input id="q" name="q" type="search" placeholder="Try: fix my car, learn python, build a robot" autofocus>
+        <button type="submit">Search</button>
+      </form>
+    </section>
+
+    <div id="view" aria-live="polite"></div>
+  </main>
+
+  <footer class="site-footer">
+    <p>Curated starting points, not endorsements. Check prices, safety guidance and requirements on the linked site before you act.</p>
+    <p id="data-version"></p>
+  </footer>
+
+  <script src="vendor/minisearch.js"></script>
+  <script src="js/csv.js"></script>
+  <script src="js/search.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

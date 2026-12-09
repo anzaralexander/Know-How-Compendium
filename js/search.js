@@ -1,0 +1,168 @@
+// Search engine for the Know-How Compendium.
+// Shared by the website (browser) and the test runner (Node), so the tests
+// measure exactly what students get.
+//
+// Rules (see the V4 plan, "Search relevance"):
+//  1. Normalize: lowercase, strip accents, apostrophes and punctuation.
+//  2. Drop filler words; intent words (learn, fix, build...) are optional.
+//  3. Expand each word with its synonym group.
+//  4. Whole-word matching with light stemming; prefix only on the last word;
+//     one typo allowed for words of 5+ letters.
+//  5. Every remaining word must match (AND). If nothing matches, offer
+//     "closest matches" that share most of the words.
+//  6. Score x type boost x priority boost.
+(function (root) {
+  const MiniSearch = (typeof module !== 'undefined' && module.exports)
+    ? require('../vendor/minisearch.js')
+    : root.MiniSearch;
+
+  const STOP = new Set(('a an the my i me im to how do does did can could should what whats which who ' +
+    'is are was be it its of and or in on at for with from by about want need some any ' +
+    'please way best good new your you we our this that there not dont wont cant isnt doesnt').split(' '));
+  const OPTIONAL = new Set(('learn learning fix fixing build building find finding make making get ' +
+    'getting use using start starting help tips tip guide basics beginner become').split(' '));
+
+  const TYPE_BOOST = { 'Quick Guide': 1.3, 'Learning Path': 1.2, 'Field Guide': 1.1, 'Resource': 1.0, 'Discovery': 1.0 };
+  const PRIORITY_BOOST = { '1': 1.2, '2': 1.0, '3': 0.85 };
+
+  function normalize(text) {
+    return String(text || '')
+      .normalize('NFD').replace(/[̀-ͯ]/g, '')
+      .toLowerCase()
+      .replace(/[’'`]/g, '')
+      .replace(/&/g, ' and ')
+      .replace(/[^a-z0-9+#]+/g, ' ')
+      .trim();
+  }
+
+  function stem(t) {
+    if (t.length > 4 && t.endsWith('ies')) return t.slice(0, -3) + 'y';
+    if (t.length > 5 && t.endsWith('ing')) return t.slice(0, -3);
+    if (t.length > 5 && t.endsWith('ers')) return t.slice(0, -3);
+    if (t.length > 5 && t.endsWith('er')) return t.slice(0, -2);
+    if (t.length > 4 && /(ss|x|ch|sh)es$/.test(t)) return t.slice(0, -2);
+    if (t.length > 3 && t.endsWith('s') && !t.endsWith('ss')) return t.slice(0, -1);
+    return t;
+  }
+
+  function tokenize(text) {
+    return normalize(text).split(' ').filter(Boolean);
+  }
+
+  const FIELDS = ['title', 'aliases', 'url_label', 'summary', 'steps_text', 'extra'];
+  const BOOST = { title: 10, aliases: 8, url_label: 4, summary: 3, steps_text: 1.5, extra: 1 };
+
+  function buildIndex(entries, synonymRows, fieldDetails) {
+    const details = new Map((fieldDetails || []).map(d => [d.id, d]));
+    const synonyms = new Map();
+    const phrases = [];
+    for (const row of synonymRows || []) {
+      const raw = String(row.group || '').split(';').map(w => normalize(w)).filter(Boolean);
+      const single = raw.find(w => !w.includes(' '));
+      // Multi-word members ("artificial intelligence") are rewritten to a
+      // one-word member of the same group before searching.
+      for (const w of raw) if (w.includes(' ') && single) phrases.push([w, single]);
+      const group = raw.filter(w => !w.includes(' ')).map(stem);
+      for (const w of group) synonyms.set(w, Array.from(new Set([...(synonyms.get(w) || []), ...group])));
+    }
+    const docs = entries
+      .filter(e => (e.status || 'Published') === 'Published')
+      .map(e => {
+        const d = details.get(e.id) || {};
+        return {
+          id: e.id,
+          type: e.type,
+          priority: e.priority,
+          title: e.title,
+          aliases: e.aliases,
+          url_label: e.url_label === 'Starting reference' ? '' : e.url_label,
+          summary: e.summary,
+          steps_text: [e.first_step, e.steps].join(' '),
+          extra: [e.topic, d.tools, d.actual_work].join(' '),
+        };
+      });
+    const ms = new MiniSearch({
+      fields: FIELDS,
+      storeFields: ['type', 'priority', 'title'],
+      tokenize: text => tokenize(text),
+      processTerm: term => {
+        const t = stem(term);
+        return STOP.has(term) ? null : t;
+      },
+      searchOptions: { boost: BOOST },
+    });
+    ms.addAll(docs);
+    phrases.sort((a, b) => b[0].length - a[0].length);
+    return { ms, synonyms, phrases, byId: new Map(entries.map(e => [e.id, e])) };
+  }
+
+  function boostDoc(id, term, stored) {
+    return (TYPE_BOOST[stored.type] || 1) * (PRIORITY_BOOST[stored.priority] || 1);
+  }
+
+  function termQuery(index, word, isLast, fuzzy) {
+    const s = stem(word);
+    const alts = index.synonyms.get(s) || [s];
+    return {
+      combineWith: 'OR',
+      queries: alts,
+      prefix: t => isLast && t.length >= 4,
+      // Typo tolerance is only used when the exact search finds nothing.
+      fuzzy: t => (!fuzzy ? false : t.length >= 6 ? 2 : t.length >= 5 ? 1 : false),
+    };
+  }
+
+  // Returns { mode: 'all' | 'closest' | 'none' | 'empty', results: [{id, score, ...}] }
+  // Words that mean "show me what's here" rather than a topic.
+  const NAVIGATION = new Set(['help', 'home', 'menu', 'start', 'browse', 'topics', 'categories', 'everything', 'what can i do', 'what is this']);
+
+  function search(index, query) {
+    if (NAVIGATION.has(normalize(query).trim())) return { mode: 'navigate', results: [] };
+    let q = ' ' + normalize(query) + ' ';
+    for (const [phrase, word] of index.phrases || []) q = q.split(' ' + phrase + ' ').join(' ' + word + ' ');
+    const words = tokenize(q).filter(w => !STOP.has(w));
+    if (!words.length) return { mode: 'empty', results: [] };
+    let required = words.filter(w => !OPTIONAL.has(w));
+    const optional = words.filter(w => OPTIONAL.has(w));
+    if (!required.length) { required = optional.slice(); }
+    const opts = { boost: BOOST, boostDocument: boostDoc };
+
+    const andQuery = fuzzy => ({
+      combineWith: 'AND',
+      queries: required.map((w, i) => termQuery(index, w, i === required.length - 1, fuzzy)),
+    });
+    let results = index.ms.search(andQuery(false), opts);
+    if (!results.length) results = index.ms.search(andQuery(true), opts);
+    if (results.length) {
+      if (optional.length && required !== optional) {
+        // Optional words raise the score of entries that also contain them.
+        const extra = new Map(index.ms.search({ combineWith: 'OR', queries: optional.map(w => termQuery(index, w, false)) }, opts)
+          .map(r => [r.id, r.score]));
+        results = results
+          .map(r => ({ ...r, score: r.score + 0.5 * (extra.get(r.id) || 0) }))
+          .sort((a, b) => b.score - a.score);
+      }
+      return { mode: 'all', results };
+    }
+    if (required.length >= 2) {
+      const need = Math.ceil(required.length / 2);
+      const orResults = index.ms.search(
+        { combineWith: 'OR', queries: required.map((w, i) => termQuery(index, w, i === required.length - 1)) }, opts)
+        .filter(r => {
+          const matched = new Set(r.queryTerms.map(stem));
+          let hits = 0;
+          for (const w of required) {
+            const alts = index.synonyms.get(stem(w)) || [stem(w)];
+            if (alts.some(a => matched.has(a) || [...matched].some(m => m.startsWith(a)))) hits++;
+          }
+          return hits >= need;
+        });
+      if (orResults.length) return { mode: 'closest', results: orResults.slice(0, 10) };
+    }
+    return { mode: 'none', results: [] };
+  }
+
+  const api = { buildIndex, search, normalize, stem, tokenize };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.KnowHowSearch = api;
+})(this);

@@ -1,0 +1,35 @@
+# The Know-How Compendium (website)
+
+Practical know-how for real-world goals: what exists, what's possible and where to start.
+This repository holds the student website. The master workbook stays the single source of content.
+
+## How a release works
+
+1. Alexander keeps the master workbook (`KnowHow_V4_ENTRIES`). It is **not** stored here,
+   because this repository is public and the workbook has private columns.
+2. Run `python3 tools/export_public.py path/to/KnowHow_V4_ENTRIES.xlsx`. It writes the files in
+   `data/`, keeping only Published rows and leaving out the private columns
+   (verified_by, source, internal_notes, legacy_title). Claude normally does this step.
+3. Commit the new `data/` files. GitHub then checks the data and runs the search tests
+   (the **Actions** tab shows a green check or a red X with the reason). The site updates
+   only if both pass, usually within 2 minutes. The check also fails if a private column
+   ever reaches `data/entries.csv`.
+
+`tools/convert_v321.py` is the one-time converter from the V3.2.1 workbook and is kept for reference.
+
+## What is where
+
+| Path | What it is |
+| --- | --- |
+| `index.html`, `css/`, `js/app.js` | The website |
+| `js/config.js` | Settings you can change: homepage tiles, popular starting points, missed-search form link |
+| `js/search.js` | Search rules, shared by the site and the tests |
+| `data/` | The public content (exported from the master workbook; `lists.csv` holds the allowed values) |
+| `tests/search_tests.csv` | Search test set: each query with the entry IDs that are a full answer, a partial answer, or must not appear in the top 3 |
+| `tests/run.js`, `tests/validate.js` | Search tests and data checks; run automatically on every change |
+| `vendor/minisearch.js` | Search library (MiniSearch 7.2.0, MIT license) |
+
+## Status
+
+Schema revision 2 (with ChatGPT's changes of 2026-12-09) is in use. The founder gives final approval.
+Current search test result: see the latest run in the Actions tab (baseline in `tests/baseline.json`).

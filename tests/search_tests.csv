@@ -1,0 +1,131 @@
+Test ID,Query,Category,Content status,Expected IDs,Partial IDs,Must not IDs,Expected (titles),Partial (titles),Must not (titles),Source,Note
+T001,ai,Short keyword,exists,G-0006; G-0030,,R-0006; G-0017,Learn with AI without becoming dependent | Use AI effectively,,Explain That Stuff | Maintain or troubleshoot your car,Original 121,Tests word-boundary matching
+T002,learn ai,Phrase,exists,G-0006; R-0019; G-0030,,,Learn with AI without becoming dependent | Elements of AI | Use AI effectively,,,Original 121,
+T003,use ai for homework,Vague task,exists,G-0006; G-0042,,,Learn with AI without becoming dependent | AI independence,,,Original 121,Needs alias 'homework'
+T004,run ai locally,Phrase,exists,R-0029; R-0030; G-0041,,,Ollama | LM Studio | Local AI / APIs / RAG / MCP,,,Original 121,Brief's own Discovery example
+T005,make a chatbot,Phrase,not indexed yet,G-0036; P-0004; R-0035,,,Custom assistant / bot | Make an AI bot | ChatGPT GPTs,,,Original 121,Roadmap/Playbook items must be indexed
+T006,car,Short keyword,exists,G-0001; G-0017; G-0016,,R-0165; R-0108,Find a replacement car part | Maintain or troubleshoot your car | Understand how cars work,,CareerOneStop | McMaster-Carr,Original 121,
+T007,my car is making a weird noise,Vague task,partial,G-0017; P-0009,,,Maintain or troubleshoot your car | Fix a car,,,Original 121,"Needs symptom aliases (noise, sound)"
+T008,brakes,Short keyword,partial,,G-0017; R-0132; G-0016,,,Maintain or troubleshoot your car | Car Care Council | Understand how cars work,,Original 121,Needs a brake-specific Quick Guide with safety (when to stop and get help).
+T009,change my oil,Phrase,exists,G-0017; R-0289; R-0132,,,Maintain or troubleshoot your car | CarCareKiosk | Car Care Council,,,Original 121,Needs alias 'oil change'
+T010,check engine light,Vague task,partial,G-0017; P-0009,,,Maintain or troubleshoot your car | Fix a car,,,Original 121,Needs alias; possible dedicated guide
+T011,flat tire,Phrase,partial,G-0017; R-0132,,,Maintain or troubleshoot your car | Car Care Council,,,Original 121,Likely needs a Quick Guide
+T012,buy a used car,Phrase,not indexed yet,P-0008; R-0128,,,Buy a used car | Kelley Blue Book,,,Original 121,Roadmap exists but is not indexed
+T013,car won't start,Vague task,partial,G-0017; P-0009,,,Maintain or troubleshoot your car | Fix a car,,,Original 121,Apostrophe handling
+T014,jump start a car,Phrase,partial,,G-0017,,,Maintain or troubleshoot your car,,Original 121,Needs a jump-start Quick Guide with battery safety.
+T015,welding,Short keyword,gap,,,,,,,Original 121,Only a library book matches today
+T016,learn to weld,Phrase,gap,,,,,,,Original 121,
+T017,solder,Short keyword,gap,,,,,,,Original 121,
+T018,soldering iron,Phrase,gap,,,,,,,Original 121,
+T019,python,Short keyword,exists,G-0003; R-0066,,,Learn to code | Automate the Boring Stuff,,,Original 121,
+T020,learn python,Phrase,exists,G-0003; R-0066; P-0006,,,Learn to code | Automate the Boring Stuff | Learn coding,,,Original 121,
+T021,make a website,Phrase,partial,R-0077; R-0061,G-0021,,MDN Web Docs | freeCodeCamp,Register a website domain,,Original 121,Domain registration alone is not enough. A Build a website guide is still missing.
+T022,build a website,Phrase,partial,R-0077; R-0061; R-0072,G-0021,,MDN Web Docs | freeCodeCamp | Lovable,Register a website domain,,Original 121,Domain registration alone is not enough.
+T023,make an app,Phrase,exists,R-0063; R-0062; R-0072,,,MIT App Inventor | Replit | Lovable,,,Original 121,
+T024,make a video game,Phrase,gap,,,,,,,Original 121,
+T025,game design,Phrase,gap,,,G-0013,,,Practice visual identification,Original 121,
+T026,resume,Short keyword,exists,R-0165; P-0011; G-0019,,,CareerOneStop | Find a job | Find an engineering internship,,,Original 121,
+T027,write a resume,Phrase,exists,R-0165; P-0011,,,CareerOneStop | Find a job,,,Original 121,
+T028,cover letter,Phrase,partial,R-0165,,,CareerOneStop,,,Original 121,Needs alias or guide
+T029,scholarship,Short keyword,gap,,,,,,,Original 121,
+T030,pay for college,Phrase,exists,R-0174; R-0166,,,Federal Student Aid | College Scorecard,,,Original 121,
+T031,fafsa,Short keyword,exists,R-0174,,,Federal Student Aid,,,Original 121,
+T032,taxes,Short keyword,exists,R-0173,,,IRS Free File,,,Original 121,
+T033,file taxes,Phrase,exists,R-0173,,,IRS Free File,,,Original 121,
+T034,budget,Short keyword,exists,R-0169; R-0170,,F-0037,Next Gen Personal Finance | CFPB,,Telecommunications & RF engineering,Original 121,'Link budgets' noise
+T035,make a budget,Phrase,exists,R-0169; R-0170,,,Next Gen Personal Finance | CFPB,,,Original 121,
+T036,credit score,Phrase,exists,R-0170,R-0171,,CFPB,AnnualCreditReport,,Original 121,Credit reports are not credit scores; AnnualCreditReport is only partial.
+T037,open a bank account,Phrase,partial,R-0170,,,CFPB,,,Original 121,
+T038,electrician,Profession,gap,,R-0161,,,Apprenticeship.gov,,Original 121,Needs an electrician trade path.
+T039,become an electrician,Profession,gap,,R-0161,,,Apprenticeship.gov,,Original 121,Needs an electrician trade path.
+T040,plumber,Profession,gap,,R-0161,,,Apprenticeship.gov,,Original 121,Needs a plumber trade path.
+T041,hvac technician,Profession,gap,,F-0030; R-0161,,,HVAC & building mechanical engineering | Apprenticeship.gov,,Original 121,Needs an HVAC technician path.
+T042,trade school,Phrase,partial,R-0161; R-0159,,,Apprenticeship.gov | My Next Move,,,Original 121,
+T043,apprenticeship,Short keyword,exists,R-0161; G-0011,,,Apprenticeship.gov | Find a job or apprenticeship,,,Original 121,
+T044,what does a civil engineer do,Profession,exists,F-0001; R-0099,,,Civil engineering | Practical Engineering,,,Original 121,Question phrasing
+T045,civil engineer,Profession,exists,F-0001,,,Civil engineering,,,Original 121,
+T046,mechanical engineering,Profession,exists,F-0002,,,Mechanical engineering,,,Original 121,
+T047,aerospace engineer,Profession,exists,F-0005,,,Aerospace engineering,,,Original 121,
+T048,which engineering major,Vague task,exists,G-0018; R-0291; P-0015,,,Choose an engineering field | Oregon State — Types of Engineering | Explore engineering careers,,,Original 121,
+T049,engineering salary,Phrase,exists,R-0198; R-0164,,,BLS Engineering Careers | BLS Occupational Outlook Handbook,,,Original 121,
+T050,3d printing,Short keyword,exists,G-0023; F-0044; P-0018; R-0102,,,Fix 3D print bed adhesion | Additive manufacturing engineering | Make a functional 3D print | Printables,,,Original 121,
+T051,3d printer not sticking,Vague task,exists,G-0023; R-0296,,,Fix 3D print bed adhesion | Prusa — First Layer Issues,,,Original 121,Plural/stem 'printer' vs 'print'
+T052,cad,Short keyword,exists,G-0015; G-0029; R-0079,,R-0002; R-0020; R-0021,Improve CAD and SolidWorks skills | Plan a functional CAD model | Tinkercad,,Khan Academy | OpenAI Academy | Make Academy,Original 121,'academy' noise
+T053,learn solidworks,Phrase,exists,G-0015; R-0224,,,Improve CAD and SolidWorks skills | SOLIDWORKS,,,Original 121,
+T054,fusion 360,Phrase,exists,R-0225,,,Autodesk Fusion,,,Original 121,Needs alias 'fusion 360'
+T055,art,Short keyword,exists,G-0025; R-0299,,G-0001; G-0020,Learn how to animate | Blender — Manual,,Find a replacement car part | Start a small business,Original 121,'part/start' noise
+T056,drawing,Short keyword,exists,G-0025; G-0007,,,Learn how to animate | Read real civil engineering drawings,,,Original 121,Ambiguous; either sense passes
+T057,drone,Short keyword,gap,,,,,,,Original 121,
+T058,build a drone,Phrase,gap,,,,,,,Original 121,
+T059,robot,Short keyword,exists,G-0004; F-0032; P-0003,,,Try robotics without buying parts | Robotics engineering | Build a robot,,,Original 121,
+T060,build a robot,Phrase,exists,P-0003; G-0004,,,Build a robot | Try robotics without buying parts,,,Original 121,Must find the existing robotics Learning Path.
+T061,fix my phone,Phrase,exists,R-0070,,,iFixit,,,Original 121,
+T062,cracked phone screen,Vague task,exists,R-0070,,,iFixit,,,Original 121,Needs alias
+T063,laptop slow,Vague task,gap,,,,,,,Original 121,
+T064,build a pc,Phrase,not indexed yet,P-0007; R-0059,,,Build a PC | PCPartPicker,,,Original 121,Roadmap not indexed; 2-letter 'pc'
+T065,computer,Short keyword,exists,R-0059; R-0064; F-0036; R-0003,,,PCPartPicker | Harvard CS50 | Computer hardware & embedded engineering | LearnFree,,,Original 121,Broad
+T066,internship,Short keyword,exists,G-0019; R-0292,,,Find an engineering internship | Handshake — Engineering Internships,,,Original 121,
+T067,summer job,Phrase,exists,G-0011; R-0156,,,Find a job or apprenticeship | Indeed,,,Original 121,
+T068,job,Short keyword,exists,G-0011; P-0011,,,Find a job or apprenticeship | Find a job,,,Original 121,
+T069,get a job,Phrase,exists,G-0011; P-0011,,,Find a job or apprenticeship | Find a job,,,Original 121,
+T070,make money,Vague task,exists,G-0020; G-0011,,,Start a small business | Find a job or apprenticeship,,,Original 121,Ambiguous; either passes
+T071,side hustle,Synonym,exists,G-0020,,,Start a small business,,,Original 121,Needs alias
+T072,start a business,Phrase,exists,G-0020; R-0184,,,Start a small business | SBA Business Guide,,,Original 121,
+T073,leaky faucet,Vague task,gap,,,,,,,Original 121,
+T074,unclog a drain,Phrase,gap,,,,,,,Original 121,
+T075,toilet running,Vague task,gap,,,,,,,Original 121,
+T076,install an outlet,Phrase,gap,,,,,,,Original 121,Safety: answer must say when to hire a licensed electrician
+T077,electrical wiring,Phrase,gap,,G-0014,,,Learn electrical circuit basics,,Original 121,Household wiring is not electronic circuits. Needs a home-wiring safety guide (when to call a licensed electrician).
+T078,paint a room,Phrase,exists,R-0134; G-0008,,,Home Depot DIY Guides | Plan a home renovation,,,Original 121,
+T079,fix drywall,Phrase,exists,R-0134; G-0008,,,Home Depot DIY Guides | Plan a home renovation,,,Original 121,
+T080,cooking,Short keyword,exists,R-0192,,,Budget Bytes,,,Original 121,
+T081,meal prep,Phrase,exists,R-0192,,,Budget Bytes,,,Original 121,
+T082,first aid,Phrase,exists,R-0191,,,American Red Cross,,,Original 121,
+T083,cpr,Short keyword,exists,R-0191,,,American Red Cross,,,Original 121,Needs alias
+T084,study tips,Vague task,gap,,R-0008; G-0006,,,Anki | Learn with AI without becoming dependent,,Original 121,Needs actionable study strategies.
+T085,memorize,Short keyword,exists,R-0008; G-0013,,,Anki | Practice visual identification,,,Original 121,
+T086,math,Short keyword,exists,R-0002; R-0001; G-0028,,,Khan Academy | Brilliant | Understand and apply engineering equations,,,Original 121,
+T087,calculus,Short keyword,exists,R-0002; R-0005,,,Khan Academy | MIT OpenCourseWare,,,Original 121,Needs alias
+T088,physics,Short keyword,exists,R-0002; R-0004; G-0028,,,Khan Academy | PhET | Understand and apply engineering equations,,,Original 121,
+T089,read blueprints,Phrase,exists,G-0007,,,Read real civil engineering drawings,,,Original 121,
+T090,arduino,Short keyword,exists,R-0082; G-0004; R-0080,,,Arduino documentation | Try robotics without buying parts | Wokwi,,,Original 121,
+T091,raspberry pi,Phrase,exists,R-0083,,,Raspberry Pi Projects,,,Original 121,
+T092,machinist,Profession,gap,,R-0251; F-0009,,,Haas CNC | Manufacturing engineering,,Original 121,Needs a machinist path.
+T093,cnc,Short keyword,exists,R-0251; F-0009,,,Haas CNC | Manufacturing engineering,,,Original 121,
+T094,laser cutter,Phrase,partial,R-0114,,,SendCutSend,,,Original 121,
+T095,woodworking,Short keyword,exists,R-0135,R-0295,,Family Handyman,Cornell NestWatch — Birdhouses,,Original 121,A birdhouse project alone is not enough.
+T096,build a shelf,Phrase,partial,R-0135; R-0134,,,Family Handyman | Home Depot DIY Guides,,,Original 121,
+T097,garden,Short keyword,exists,G-0026,,,Start a vegetable garden,,,Original 121,
+T098,learn guitar,Phrase,gap,,,G-0003,,,Learn to code,Original 121,Scope decision needed
+T099,make music,Phrase,exists,R-0298,,,Audacity — Getting Started,,,Original 121,
+T100,edit videos,Phrase,gap,,,,,,,Original 121,
+T101,photography,Short keyword,gap,,,,,,,Original 121,
+T102,public speaking,Phrase,gap,,,,,,,Original 121,
+T103,negotiate salary,Phrase,gap,R-0167,,,Glassdoor,,,Original 121,
+T104,interview,Short keyword,exists,G-0002; P-0012; G-0035,,,Practice a job interview | Prepare for an interview | Mock interview,,,Original 121,
+T105,job interview tips,Phrase,exists,G-0002; R-0168,,,Practice a job interview | CareerOneStop Interview Practice,,,Original 121,
+T106,passwords,Short keyword,exists,R-0195,,,CISA Secure Our World,,,Original 121,
+T107,phishing,Short keyword,exists,R-0195; R-0175,,,CISA Secure Our World | FTC Consumer Advice,,,Original 121,
+T108,free books,Phrase,exists,G-0005; R-0046,,,Find free books and audiobooks | Libby,,,Original 121,
+T109,free textbooks,Phrase,exists,R-0048,G-0005,,OpenStax,Find free books and audiobooks,,Original 121,Actual textbooks first.
+T110,learn excel,Phrase,exists,R-0178,,,Microsoft Excel Help,,,Original 121,
+T111,spreadsheet,Short keyword,exists,R-0177; R-0178,,,Google Sheets Training | Microsoft Excel Help,,,Original 121,
+T112,birdhouse,Short keyword,exists,R-0295,,,Cornell NestWatch — Birdhouses,,,Original 121,
+T113,sew,Short keyword,exists,R-0297,,F-0024,iFixit — Learn to Hand Sew,,Water & wastewater treatment engineering,Original 121,'sewer' noise
+T114,washing machine,Phrase,exists,G-0024,,,Troubleshoot a washing machine,,,Original 121,
+T115,dishwasher not draining,Vague task,partial,R-0070,,,iFixit,,,Original 121,
+T116,fix bike,Phrase,gap,,,,,,,Original 121,
+T117,solar panels,Phrase,exists,R-0264; F-0049,,,PVWatts | Renewable energy & storage engineering,,,Original 121,
+T118,electric car,Phrase,partial,F-0029,,,Automotive engineering,,,Original 121,
+T119,stocks,Short keyword,exists,G-0027; R-0172,,,Learn to invest responsibly | Investor.gov,,,Original 121,
+T120,invest,Short keyword,exists,G-0027; R-0172,,F-0045,Learn to invest responsibly | Investor.gov,,Materials failure & metallurgy engineering,Original 121,'investigate' noise
+T121,help,Navigation,exists,,,,,,,Original 121,"Navigation test: should show the goal tiles, not search results."
+T122,résumé,Spelling / accent,exists,R-0165; P-0011,,,CareerOneStop | Find a job,,,Added,Accent folding
+T123,pyhton,Typo,exists,G-0003; R-0066,,,Learn to code | Automate the Boring Stuff,,,Added,Fuzzy match
+T124,solid works,Spelling,exists,G-0015; R-0224,,,Improve CAD and SolidWorks skills | SOLIDWORKS,,,Added,
+T125,auto parts,Synonym,exists,G-0001; R-0121,,,Find a replacement car part | RockAuto,,,Added,
+T126,vehicle repair,Synonym,exists,G-0017; R-0120,,,Maintain or troubleshoot your car | ChrisFix,,,Added,
+T127,artificial intelligence,Synonym,exists,G-0006; R-0019,,,Learn with AI without becoming dependent | Elements of AI,,,Added,
+T128,mechanic,Profession,partial,,G-0017; R-0120,,,Maintain or troubleshoot your car | ChrisFix,,Added,Must cover both repair and auto technician careers.
+T129,cv,Synonym,exists,R-0165,,,CareerOneStop,,,Added,2-letter synonym of resume
+T130,how do i become an engineer,Profession,exists,G-0018; P-0013,,,Choose an engineering field | Explore engineering,,,Added,Question phrasing

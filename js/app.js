@@ -1,0 +1,154 @@
+// The Know-How Compendium website: loads the CSV data, builds the search index
+// and shows the homepage, search results, intent lists and entry pages.
+(function () {
+  const C = window.KNOWHOW_CONFIG;
+  const S = window.KnowHowSearch;
+  const view = document.getElementById('view');
+  const form = document.getElementById('search-form');
+  const input = document.getElementById('q');
+  let index, entries, details;
+
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const safeUrl = u => (/^https?:\/\//i.test(u || '') ? u : '');
+  const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (_) { return u; } };
+  const list = s => String(s || '').split(';').map(x => x.trim()).filter(Boolean);
+  const lines = s => String(s || '').split(/\n+/).map(x => x.trim()).filter(Boolean);
+  const TYPE_ORDER = { 'Quick Guide': 0, 'Learning Path': 1, 'Field Guide': 2, 'Resource': 3, 'Discovery': 4 };
+
+  async function load() {
+    const get = f => fetch(f, { cache: 'no-cache' }).then(r => {
+      if (!r.ok) throw new Error(f + ' ' + r.status);
+      return r.text();
+    }).then(window.parseCSV);
+    const [e, syn, fd] = await Promise.all([get('data/entries.csv'), get('data/synonyms.csv'), get('data/field_details.csv')]);
+    entries = e.filter(x => (x.status || 'Published') === 'Published');
+    details = new Map(fd.map(d => [d.id, d]));
+    index = S.buildIndex(entries, syn, fd);
+    document.getElementById('data-version').textContent = C.dataVersion + ` · ${entries.length} entries`;
+  }
+
+  // ---------- small view helpers ----------
+  function card(e) {
+    const blurb = e.summary || e.first_step;
+    const meta = [e.level, e.cost, e.region === 'AZ' ? 'Arizona only' : ''].filter(Boolean).join(' · ');
+    return `<li class="card">
+      <span class="type type-${esc(e.type.split(' ')[0].toLowerCase())}">${esc(e.type)}</span>
+      <a class="card-title" href="#/e/${esc(e.id)}">${esc(e.title)}</a>
+      ${blurb ? `<p>${esc(blurb)}</p>` : ''}
+      ${meta ? `<p class="meta">${esc(meta)}</p>` : ''}
+    </li>`;
+  }
+  function missedLink(q) {
+    if (!C.missedSearchFormUrl) return '';
+    const url = C.missedSearchFormUrl.replace('{q}', encodeURIComponent(q || ''));
+    return `<p class="missed">Didn't find what you needed? <a href="${esc(url)}" target="_blank" rel="noopener">Tell us what you searched for</a>. It's anonymous.</p>`;
+  }
+  function tiles() {
+    return `<nav class="tiles" aria-label="Browse by goal">${C.intents.map(i =>
+      `<a class="tile" href="#/intent/${encodeURIComponent(i.name)}"><span aria-hidden="true">${i.icon}</span>${esc(i.name)}</a>`).join('')}</nav>`;
+  }
+  function setTitle(t) { document.title = t ? `${t} · The Know-How Compendium` : 'The Know-How Compendium'; }
+
+  // ---------- pages ----------
+  function home() {
+    setTitle('');
+    input.value = '';
+    const pop = C.popular.map(id => index.byId.get(id)).filter(Boolean);
+    view.innerHTML = tiles() + (pop.length ? `<section class="popular"><h2>Popular starting points</h2><ul class="plain">${pop.map(e =>
+      `<li><a href="#/e/${esc(e.id)}">${esc(e.title)}</a></li>`).join('')}</ul></section>` : '');
+  }
+
+  function results(q) {
+    setTitle(q);
+    input.value = q;
+    const r = S.search(index, q);
+    const items = r.results.slice(0, 40).map(x => index.byId.get(x.id)).filter(Boolean);
+    let html = '';
+    if (r.mode === 'all') {
+      html = `<p class="count">${r.results.length} result${r.results.length === 1 ? '' : 's'} for “${esc(q)}”</p><ul class="cards">${items.map(card).join('')}</ul>`;
+      if (r.results.length > 40) html += `<p class="meta">Showing the best 40. Add a word to narrow it down.</p>`;
+      html += missedLink(q);
+    } else if (r.mode === 'closest') {
+      html = `<p class="count">No exact match for “${esc(q)}”. Closest matches:</p><ul class="cards">${items.map(card).join('')}</ul>` + missedLink(q) + `<h2>Or start from a goal</h2>` + tiles();
+    } else if (r.mode === 'navigate') {
+      html = `<p class="count">Pick a goal to see what's here, or search for a task like <em>fix a flat tire</em> or <em>learn to code</em>.</p>` + tiles();
+    } else {
+      html = `<p class="count">Nothing yet for “${esc(q)}”.</p><p>Try one or two key words, such as <em>car</em>, <em>resume</em> or <em>robot</em>, or start from a goal below.</p>` + missedLink(q) + tiles();
+    }
+    view.innerHTML = html;
+  }
+
+  function intent(name) {
+    setTitle(name);
+    input.value = '';
+    const items = entries
+      .filter(e => list(e.intent).includes(name))
+      .sort((a, b) => (TYPE_ORDER[a.type] - TYPE_ORDER[b.type]) || ((+a.priority || 3) - (+b.priority || 3)) || a.title.localeCompare(b.title));
+    const groups = {};
+    for (const e of items) (groups[e.type] = groups[e.type] || []).push(e);
+    view.innerHTML = `<p class="crumbs"><a href="#/">Home</a></p><h2>${esc(name)}</h2>` +
+      Object.keys(groups).map(t => `<h3>${esc(t)}s</h3><ul class="cards">${groups[t].map(card).join('')}</ul>`).join('');
+  }
+
+  function entry(id) {
+    const e = index.byId.get(id);
+    if (!e) { view.innerHTML = `<p>That entry doesn't exist (anymore). <a href="#/">Go to the homepage</a>.</p>`; return; }
+    setTitle(e.title);
+    input.value = '';
+    const url = safeUrl(e.url);
+    const d = details.get(e.id);
+    const steps = lines(e.steps);
+    const meta = [e.type, e.level, e.cost, e.region === 'AZ' ? 'Arizona only' : ''].filter(Boolean).join(' · ');
+    let html = `<p class="crumbs"><a href="#/">Home</a></p><article class="entry">
+      <h2>${esc(e.title)}</h2><p class="meta">${esc(meta)}</p>`;
+    if (e.summary) html += `<p class="lead">${esc(e.summary)}</p>`;
+    if (url) html += `<section><h3>Where to start</h3><p><a class="primary-link" href="${esc(url)}" target="_blank" rel="noopener">${esc(e.url_label && e.url_label !== 'Starting reference' ? e.url_label : url.replace(/^https?:\/\/(www\.)?/, '').split('/')[0])} ↗</a></p></section>`;
+    if (e.first_step) html += `<section><h3>${steps.length ? 'First step' : 'What to do'}</h3><p>${esc(e.first_step)}</p></section>`;
+    if (steps.length) html += `<section><h3>${e.type === 'Learning Path' ? 'The path' : 'Steps'}</h3><ol>${steps.map(s => `<li>${esc(s.charAt(0).toUpperCase() + s.slice(1))}</li>`).join('')}</ol></section>`;
+    if (e.prompt) html += `<section><h3>Copy this prompt</h3><div class="prompt"><p id="prompt-text">${esc(e.prompt)}</p><button type="button" id="copy">Copy prompt</button></div></section>`;
+    if (e.check) html += `<section class="note"><h3>Check before you act</h3><p>${esc(e.check)}</p></section>`;
+    if (e.safety) html += `<section class="note safety"><h3>Safety</h3><p>${esc(e.safety)}</p></section>`;
+    if (e.evidence) html += `<section><h3>How you know you can do it</h3><p>${esc(e.evidence)}</p></section>`;
+    if (e.pro_tip) html += `<section class="tip"><h3>Pro tip</h3><p>${esc(e.pro_tip)}</p></section>`;
+    if (d) {
+      const rows = [['What the work involves', d.actual_work], ['Real deliverables', d.deliverables], ['Typical entry-level tasks', d.entry_level_tasks],
+        ['Field vs office', d.field_vs_office], ['Industry tools (examples)', d.tools], ['Standards and references', d.standards],
+        ['Organizations', d.organizations], ['What you learn in college', d.college_vs_work], ['What professionals still verify', d.professionals_still_verify]]
+        .filter(r => r[1] && r[1] !== e.summary);
+      html += `<section><h3>The field up close</h3><dl class="details">${rows.map(r => `<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl></section>`;
+    }
+    const related = list(e.related).map(r => index.byId.get(r)).filter(Boolean);
+    if (related.length) html += `<section><h3>Explore further</h3><ul class="plain">${related.map(r => `<li><a href="#/e/${esc(r.id)}">${esc(r.title)}</a></li>`).join('')}</ul></section>`;
+    const refs = list(e.reference_urls).map(safeUrl).filter(Boolean);
+    if (refs.length) html += `<p class="meta">Sources: ${refs.map((u, i) => `<a href="${esc(u)}" rel="noopener">${esc(host(u))}${refs.length > 1 ? ' ' + (i + 1) : ''}</a>`).join(', ')}</p>`;
+    if (e.last_verified) html += `<p class="meta">Last checked ${esc(e.last_verified)}</p>`;
+    html += `</article>`;
+    view.innerHTML = html;
+    const btn = document.getElementById('copy');
+    if (btn) btn.addEventListener('click', () => {
+      navigator.clipboard.writeText(e.prompt).then(() => { btn.textContent = 'Copied'; }, () => { btn.textContent = 'Select the text to copy'; });
+    });
+  }
+
+  // ---------- routing ----------
+  function route() {
+    const h = decodeURIComponent(location.hash.replace(/^#\/?/, ''));
+    if (h.startsWith('search/')) results(h.slice(7));
+    else if (h.startsWith('intent/')) intent(h.slice(7));
+    else if (h.startsWith('e/')) entry(h.slice(2));
+    else home();
+    document.body.classList.toggle('is-home', !h);
+    window.scrollTo(0, 0);
+  }
+  form.addEventListener('submit', ev => {
+    ev.preventDefault();
+    const q = input.value.trim();
+    location.hash = q ? '#/search/' + encodeURIComponent(q) : '#/';
+  });
+  window.addEventListener('hashchange', route);
+
+  load().then(route).catch(err => {
+    view.innerHTML = `<p>Sorry, the data didn't load. Please refresh the page.</p>`;
+    console.error(err);
+  });
+})();
