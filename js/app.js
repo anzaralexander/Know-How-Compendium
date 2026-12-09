@@ -97,7 +97,8 @@
     input.value = '';
     const url = safeUrl(e.url);
     const d = details.get(e.id);
-    const steps = lines(e.steps);
+    // Steps may be separated by new lines or by "; ", with or without "1." numbering.
+    const steps = String(e.steps || '').split(/\n+|;\s+/).map(x => x.trim().replace(/^\d+[.)]\s*/, '')).filter(Boolean);
     const meta = [e.type, e.level, e.cost, e.region === 'AZ' ? 'Arizona only' : ''].filter(Boolean).join(' · ');
     let html = `<p class="crumbs"><a href="#/">Home</a></p><article class="entry">
       <h2>${esc(e.title)}</h2><p class="meta">${esc(meta)}</p>`;
