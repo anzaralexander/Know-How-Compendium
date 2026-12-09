@@ -5,7 +5,7 @@ window.KNOWHOW_CONFIG = {
   missedSearchFormUrl: '',
 
   // Release label shown in the footer.
-  dataVersion: 'Data: V4 draft r3 (Priority 1 resources revised)',
+  dataVersion: 'Data: V4 draft r4',
 
   // Homepage tiles, in order. Each one lists entries with that intent.
   intents: [

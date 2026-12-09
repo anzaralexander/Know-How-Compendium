@@ -100,13 +100,14 @@
     return (TYPE_BOOST[stored.type] || 1) * (PRIORITY_BOOST[stored.priority] || 1);
   }
 
-  function termQuery(index, word, isLast, fuzzy) {
+  function termQuery(index, word, isLast, fuzzy, prefix = true) {
     const s = stem(word);
     const alts = index.synonyms.get(s) || [s];
     return {
       combineWith: 'OR',
       queries: alts,
-      prefix: t => isLast && t.length >= 4,
+      // Prefix matching on the last word helps while typing ("electri" finds electrical).
+      prefix: t => prefix && isLast && t.length >= 4,
       // Typo tolerance is only used when the exact search finds nothing.
       fuzzy: t => (!fuzzy ? false : t.length >= 6 ? 2 : t.length >= 5 ? 1 : false),
     };
@@ -127,12 +128,26 @@
     if (!required.length) { required = optional.slice(); }
     const opts = { boost: BOOST, boostDocument: boostDoc };
 
-    const andQuery = fuzzy => ({
+    const andQuery = (fuzzy, prefix) => ({
       combineWith: 'AND',
-      queries: required.map((w, i) => termQuery(index, w, i === required.length - 1, fuzzy)),
+      queries: required.map((w, i) => termQuery(index, w, i === required.length - 1, fuzzy, prefix)),
     });
-    let results = index.ms.search(andQuery(false), opts);
-    if (!results.length) results = index.ms.search(andQuery(true), opts);
+    // Whole words first. Only widen to word starts (and then typos) when that finds too little,
+    // so "invest" does not pull in "investigation" when real investing entries exist.
+    let results = index.ms.search(andQuery(false, false), opts);
+    // If entries contain every word, including softer ones like "start" or "fix", rank those first.
+    if (optional.length && required !== optional) {
+      const all = index.ms.search({ combineWith: 'AND', queries: words.map((w, i) => termQuery(index, w, i === words.length - 1, false, false)) }, opts);
+      if (all.length >= 1) {
+        const top = new Set(all.map(r => r.id));
+        results = [...all.map(r => ({ ...r, score: r.score * 2 })), ...results.filter(r => !top.has(r.id))];
+      }
+    }
+    if (results.length < 3) {
+      const widened = index.ms.search(andQuery(false, true), opts);
+      if (widened.length > results.length) results = widened;
+    }
+    if (!results.length) results = index.ms.search(andQuery(true, true), opts);
     if (results.length) {
       if (optional.length && required !== optional) {
         // Optional words raise the score of entries that also contain them.
