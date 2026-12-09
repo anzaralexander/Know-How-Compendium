@@ -6,7 +6,7 @@
   const view = document.getElementById('view');
   const form = document.getElementById('search-form');
   const input = document.getElementById('q');
-  let index, entries, details;
+  let index, entries, details, choices = new Map();
 
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   // Entry text may point to another entry as [G-0004]; show that as a link with the entry's title.
@@ -25,10 +25,21 @@
       if (!r.ok) throw new Error(f + ' ' + r.status);
       return r.text();
     }).then(window.parseCSV);
-    const [e, syn, fd] = await Promise.all([get('data/entries.csv'), get('data/synonyms.csv'), get('data/field_details.csv')]);
+    const [e, syn, fd, ch] = await Promise.all([get('data/entries.csv'), get('data/synonyms.csv'), get('data/field_details.csv'),
+      get('data/choices.csv').catch(() => [])]);
     entries = e.filter(x => (x.status || 'Published') === 'Published');
     details = new Map(fd.map(d => [d.id, d]));
     index = S.buildIndex(entries, syn, fd);
+    // Curated "Which do you mean?" choices for searches known to have more than one goal.
+    // A search maps to its choices in file order; each choice lists the entries it leads to.
+    for (const row of ch) {
+      const ids = list(row.ids).filter(id => index.byId.has(id));
+      if (!row.choice || !ids.length) continue;
+      for (const w of list(row.search).map(x => S.normalize(x).trim()).filter(Boolean)) {
+        if (!choices.has(w)) choices.set(w, []);
+        choices.get(w).push({ label: row.choice, ids });
+      }
+    }
     document.getElementById('data-version').textContent = C.dataVersion + ` · ${entries.length} entries`;
   }
 
@@ -76,12 +87,26 @@
       `<li><a href="#/e/${esc(e.id)}">${esc(e.title)}</a></li>`).join('')}</ul></section>` : '');
   }
 
+  const choicesFor = q => choices.get(S.normalize(q).trim()) || null;
+  const choiceHref = (q, i, c) => c.ids.length === 1 ? `#/e/${esc(c.ids[0])}` : `#/pick/${encodeURIComponent(i)}/${encodeURIComponent(q)}`;
+  function whichDoYouMean(q, cs) {
+    return `<section class="choices" aria-label="Which do you mean?"><h2>Which do you mean?</h2>
+      <div class="choice-list">${cs.map((c, i) => `<a class="choice" href="${choiceHref(q, i, c)}">${esc(c.label)}</a>`).join('')}</div></section>`;
+  }
+
   function results(q) {
     setTitle(q);
     input.value = q;
     const r = S.search(index, q);
     const items = r.results.slice(0, 40).map(x => index.byId.get(x.id)).filter(Boolean);
     let html = '';
+    const cs = choicesFor(q);
+    if (cs && r.mode === 'all') {
+      // A curated unclear search: ask what the student means instead of guessing one answer.
+      html = whichDoYouMean(q, cs) + `<h2 class="also">All matches for “${esc(q)}”</h2>` + moreList(items, 5, 'More results') + missedLink(q);
+      view.innerHTML = html;
+      return;
+    }
     if (r.mode === 'all') {
       const [best, ...rest] = items;
       const step = best.first_step || '';
@@ -113,6 +138,17 @@
       html = `<p class="count">Nothing yet for “${esc(q)}”.</p><p>Try one or two key words, such as <em>car</em>, <em>resume</em> or <em>robot</em>, or start from a goal below.</p>` + missedLink(q) + tiles();
     }
     view.innerHTML = html;
+  }
+
+  // One curated choice that leads to several entries.
+  function pick(i, q) {
+    const c = (choicesFor(q) || [])[+i];
+    if (!c) { results(q); return; }
+    setTitle(c.label);
+    input.value = q;
+    const items = c.ids.map(id => index.byId.get(id)).filter(Boolean);
+    view.innerHTML = `<p class="crumbs"><a href="#/search/${encodeURIComponent(q)}">← Back to “${esc(q)}”</a></p><h2>${esc(c.label)}</h2>
+      <ul class="cards">${items.map(card).join('')}</ul>`;
   }
 
   function intent(name) {
@@ -181,6 +217,7 @@
     const h = decodeURIComponent(location.hash.replace(/^#\/?/, ''));
     if (h.startsWith('search/')) results(h.slice(7));
     else if (h.startsWith('intent/')) intent(h.slice(7));
+    else if (h.startsWith('pick/')) { const m = h.slice(5).match(/^(\d+)\/(.*)$/); if (m) pick(m[1], m[2]); else home(); }
     else if (h.startsWith('e/')) entry(h.slice(2));
     else home();
     document.body.classList.toggle('is-home', !h);

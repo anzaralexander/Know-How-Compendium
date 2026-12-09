@@ -25,6 +25,7 @@ This repository holds the student website. The master workbook stays the single 
 | `js/config.js` | Settings you can change: homepage tiles, popular starting points, missed-search form link |
 | `js/search.js` | Search rules, shared by the site and the tests |
 | `data/` | The public content (exported from the master workbook; `lists.csv` holds the allowed values) |
+| `data/choices.csv` | "Which do you mean?" buttons for searches with more than one goal (CHOICES sheet: `search` words separated by `;`, a `choice` label, and 1 to 3 entry `ids`; 2 to 4 choices per search) |
 | `tests/search_tests.csv` | Search test set: each query with the entry IDs that are a full answer, a partial answer, or must not appear in the top 3 |
 | `tests/run.js`, `tests/validate.js` | Search tests and data checks; run automatically on every change |
 | `vendor/minisearch.js` | Search library (MiniSearch 7.2.0, MIT license) |

@@ -63,6 +63,29 @@ for (const e of entries) for (const r of (e.related || '').split(';').map(x => x
 for (const d of read('data/field_details.csv'))
   if (!ids.has(d.id)) errors.push(`field_details: ${d.id} has no matching entry`);
 
+// Curated "Which do you mean?" choices (data/choices.csv, optional).
+if (fs.existsSync(path.join(root, 'data/choices.csv'))) {
+  const { normalize } = require('../js/search.js');
+  const groups = new Map(), owner = new Map();
+  read('data/choices.csv').forEach((c, i) => {
+    const where = `choices row ${i + 2} ("${c.choice || ''}")`;
+    const words = (c.search || '').split(';').map(x => normalize(x).trim()).filter(Boolean);
+    const cids = (c.ids || '').split(';').map(x => x.trim()).filter(Boolean);
+    if (!words.length) errors.push(`${where}: search is empty`);
+    if (!c.choice) errors.push(`${where}: choice label is empty`);
+    else if (c.choice.length > 40) errors.push(`${where}: choice label is longer than 40 characters`);
+    if (!cids.length || cids.length > 3) errors.push(`${where}: list 1 to 3 entry ids`);
+    for (const id of cids) if (!ids.has(id)) errors.push(`${where}: entry ${id} does not exist`);
+    const key = words.join('; ');
+    for (const w of words) {
+      if (owner.has(w) && owner.get(w) !== key) errors.push(`${where}: "${w}" is already listed with different search words`);
+      owner.set(w, key);
+    }
+    groups.set(key, (groups.get(key) || 0) + 1);
+  });
+  for (const [k, n] of groups) if (n < 2 || n > 4) errors.push(`choices "${k}": needs 2 to 4 choices (found ${n})`);
+}
+
 const byKind = {};
 for (const w of warnings) { const k = w.split(': ').pop().replace(/[GPFRD]-\d{4}/, 'another resource'); byKind[k] = (byKind[k] || 0) + 1; }
 console.log(`Checked ${entries.length} entries: ${errors.length} errors, ${warnings.length} warnings.`);

@@ -1,0 +1,21 @@
+search,choice,ids
+app; apps; make an app; build an app,Build an app quickly with AI,D-0003
+app; apps; make an app; build an app,Learn to code apps myself,P-0006; G-0003
+app; apps; make an app; build an app,Make a simple phone app,R-0063
+car; cars; my car,Fix or maintain my car,G-0017; G-0044
+car; cars; my car,Find a part for my car,G-0001
+car; cars; my car,Buy a used car,P-0008
+car; cars; my car,Work on cars as a career,F-0051; F-0029
+robot; robots; robotics,Build a robot,P-0003
+robot; robots; robotics,Try robotics for free,D-0001; G-0004
+robot; robots; robotics,Make robotics my career,F-0032
+ai,Get better answers from AI,G-0030; G-0031
+ai,Learn with AI without depending on it,G-0006
+ai,Build my own AI bot,P-0004
+3d print; 3d printing; 3d printer,Make my first useful print,P-0018
+3d print; 3d printing; 3d printer,Fix a print that keeps failing,G-0023
+3d print; 3d printing; 3d printer,Find models to print,R-0102; R-0103
+job; jobs,Find a job or apprenticeship,G-0011; P-0011
+job; jobs,Get paid while I learn,D-0007
+job; jobs,Prepare for an interview,G-0002
+job; jobs,Negotiate a job offer,G-0064
