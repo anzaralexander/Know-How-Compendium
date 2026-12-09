@@ -2,7 +2,8 @@
 
 Usage: python3 tools/export_public.py path/to/KnowHow_V4_ENTRIES.xlsx
 
-Writes data/entries.csv, data/field_details.csv, data/synonyms.csv and data/lists.csv.
+Writes data/entries.csv, data/field_details.csv, data/synonyms.csv, data/lists.csv
+and, if the workbook has a CHOICES sheet, data/choices.csv.
 Only rows with status Published are exported, and private columns
 (verified_by, source, internal_notes, legacy_title) are left out.
 The workbook is opened read-only and never changed.
@@ -38,4 +39,6 @@ ids = {e['id'] for e in public}
 fcols, fd = rows('FIELD_DETAILS'); write('field_details.csv', fcols, [d for d in fd if d.get('id') in ids])
 scols, sy = rows('SYNONYMS'); write('synonyms.csv', scols, sy)
 lcols, ls = rows('LISTS'); write('lists.csv', lcols, ls)
+if 'CHOICES' in wb.sheetnames:  # optional: curated "Which do you mean?" choices
+    ccols, cs = rows('CHOICES'); write('choices.csv', ccols, cs)
 print(f'Exported {len(public)} published entries of {len(entries)} (private columns removed).')

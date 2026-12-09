@@ -39,11 +39,36 @@ for (const t of tests) {
   }
   if (result !== 'Pass') lines.push(`  ${result.toUpperCase()} ${t['Test ID']} "${t['Query']}"${t['Content status'] === 'gap' ? ' (gap)' : ''}: got ${top3.map(i => `${i} ${index.byId.get(i).title}`).join(' / ') || '(' + res.mode + ')'}`);
 }
+// Curated "Which do you mean?" choices (data/choices.csv): each test either expects a named
+// choice leading to exactly the listed entries, or "(none)" for a specific search that must
+// skip the choices and still find the listed entries in its normal top 3.
+const choiceCount = { Pass: 0, Fail: 0 };
+if (fs.existsSync(path.join(root, 'data/choices.csv')) && fs.existsSync(path.join(__dirname, 'choice_tests.csv'))) {
+  const cmap = S.buildChoices(read('data/choices.csv'), index);
+  for (const t of read('tests/choice_tests.csv')) {
+    const cs = S.choicesFor(cmap, t['Query']);
+    const want = ids(t['Expected IDs']);
+    let ok, got;
+    if (t['Choice'] === '(none)') {
+      const top3 = S.search(index, t['Query']).results.slice(0, 3).map(r => r.id);
+      ok = !cs && (!want.length || want.some(i => top3.includes(i)));
+      got = cs ? `choices shown (${cs.map(c => c.label).join(' / ')})` : top3.join(' / ');
+    } else {
+      const c = (cs || []).find(x => x.label === t['Choice']);
+      ok = !!c && c.ids.join(';') === want.join(';');
+      got = c ? c.ids.join('; ') : cs ? 'choice missing' : 'no choices';
+    }
+    choiceCount[ok ? 'Pass' : 'Fail']++;
+    if (!ok) lines.push(`  FAIL ${t['Test ID']} "${t['Query']}" -> ${t['Choice']}: got ${got}`);
+  }
+}
+
 const m = count.main, mTotal = m.Pass + m.Partial + m.Fail;
 const pct = n => (mTotal ? Math.round((100 * n) / mTotal) : 0);
 console.log(`Search tests: ${m.Pass} of ${mTotal} pass (${pct(m.Pass)}%), ${m.Partial} partial, ${m.Fail} fail.`);
 console.log(`Content-gap tests: ${count.gap.Partial} of ${count.gap.Partial + count.gap.Fail + count.gap.Pass} find a partial answer, ${count.gap.Pass} now fully answered.`);
 console.log(`Navigation tests: ${count.nav.Pass} of ${count.nav.Pass + count.nav.Fail} pass.`);
+if (choiceCount.Pass + choiceCount.Fail) console.log(`Choice tests: ${choiceCount.Pass} of ${choiceCount.Pass + choiceCount.Fail} pass.`);
 if (process.argv.includes('--verbose')) lines.forEach(l => console.log(l));
 
 const now = { pass: m.Pass, passOrPartial: m.Pass + m.Partial, total: mTotal, navigation: count.nav.Pass };
@@ -58,4 +83,8 @@ if (process.argv.includes('--update-baseline')) {
     console.error(`FAILED: search got worse than the baseline (${worse.map(k => `${k} ${now[k]} < ${base[k]}`).join(', ')}). The site was not updated.`);
     process.exit(1);
   }
+}
+if (choiceCount.Fail) {
+  console.error(`FAILED: ${choiceCount.Fail} choice test(s) failed. Run with --verbose to see them.`);
+  process.exit(1);
 }

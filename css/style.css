@@ -85,3 +85,8 @@ details.more summary { cursor: pointer; font-weight: 600; padding: 10px 0; color
 details.more .cards { margin-top: 6px; }
 /* Entry: what the starting site does */
 .start-link .what { display: block; color: var(--muted, #555); margin-top: 2px; }
+
+.choices h2 { font-size: 18px; margin: 8px 0 10px; }
+.choice-list { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.choice { padding: 10px 16px; border: 1px solid var(--accent); border-radius: 999px; text-decoration: none; font-weight: 600; background: #fff; }
+.choice:hover, .choice:focus { background: var(--soft); }

@@ -1,0 +1,48 @@
+search,choice,ids
+app; apps; make an app; create an app,Build an app quickly,D-0003; G-0039
+app; apps; make an app; create an app,Learn app development,P-0006; G-0003
+app; apps; make an app; create an app,Make a first game,G-0051
+car; cars; my car,Fix or maintain my car,G-0017; P-0009; P-0016
+car; cars; my car,Find replacement car parts,G-0001
+car; cars; my car,Buy a used car,P-0008
+car; cars; my car,Explore automotive careers,F-0051; F-0029
+robot; robots; robotics; build a robot,Try robotics without hardware,G-0004; D-0001
+robot; robots; robotics; build a robot,Build a physical robot,P-0003
+robot; robots; robotics; build a robot,Explore robotics engineering,F-0032
+ai; artificial intelligence,Use AI for tasks,G-0030; G-0031
+ai; artificial intelligence,Learn with AI,G-0006; G-0042
+ai; artificial intelligence,Build with AI,G-0039; P-0004
+ai; artificial intelligence,Run AI locally,R-0030; G-0041
+3d print; 3d printing; 3d printer,Fix a print problem,G-0023
+3d print; 3d printing; 3d printer,Design a printable part,P-0018; G-0029
+3d print; 3d printing; 3d printer,Explore additive manufacturing,F-0044
+job; jobs; employment,Find a job,G-0011; P-0011
+job; jobs; employment,Practice an interview,G-0002
+job; jobs; employment,Negotiate a job offer,G-0064
+job; jobs; employment,Find paid trade training,D-0007; P-0019
+coding; code; programming,Write my first program,G-0003
+coding; code; programming,Learn programming fundamentals,P-0006
+coding; code; programming,Build software with AI,G-0039; D-0003
+coding; code; programming,Explore software engineering,F-0019
+engineering; engineering major; engineering career,Choose an engineering field,G-0018; P-0013
+engineering; engineering major; engineering career,Find an engineering internship,G-0019
+engineering; engineering major; engineering career,Explore technician careers,F-0057; P-0019
+engineering; engineering major; engineering career,Practice engineering calculations,G-0028
+electronics; electrical; circuits,Learn basic electrical circuits,G-0014
+electronics; electrical; circuits,Learn to solder,G-0050
+electronics; electrical; circuits,Plan household electrical work,G-0058
+electronics; electrical; circuits,Explore electrical engineering,F-0003; F-0035
+business; small business; start a business,Plan a new business,G-0020; P-0014
+business; small business; start a business,Start a service business,P-0017
+business; small business; start a business,Protect a business name,G-0022
+pc; computer; laptop,Build a desktop PC,P-0007; D-0011
+pc; computer; laptop,Speed up my laptop,G-0054
+pc; computer; laptop,Run AI on my computer,R-0030; G-0041
+study; studying; learning,Study for a test,G-0059
+study; studying; learning,Learn a skill independently,G-0059; G-0042
+study; studying; learning,Practice with an AI tutor,G-0006
+study; studying; learning,Practice identifying visual features,G-0013
+home repair; diy; home improvement,Plan a room renovation,G-0008; P-0010
+home repair; diy; home improvement,Fix a plumbing problem,G-0055; G-0056; G-0057
+home repair; diy; home improvement,Fix an appliance,G-0024; G-0048
+home repair; diy; home improvement,Plan household electrical work,G-0058
