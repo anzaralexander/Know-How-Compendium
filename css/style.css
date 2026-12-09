@@ -71,3 +71,17 @@ ul.plain li { padding: 10px 0; border-bottom: 1px solid var(--line); }
 /* Compact search bar everywhere except the homepage */
 body:not(.is-home) .hero { margin: 0 0 16px; }
 body:not(.is-home) .hero h1, body:not(.is-home) .tagline { display: none; }
+
+/* Search: one recommended answer first */
+.start-here { border: 2px solid var(--accent, #1f5fbf); border-radius: var(--radius); padding: 16px 18px; margin: 6px 0 18px; }
+.start-here .start-label { display: inline-block; font-size: 13px; font-weight: 700; color: #fff; background: var(--accent, #1f5fbf); border-radius: 999px; padding: 2px 10px; margin-right: 8px; }
+.start-here .card-title { display: block; font-size: 20px; margin-top: 8px; }
+.start-here p { margin: 6px 0 0; }
+.start-here .first { margin-top: 10px; }
+.start-here .open { display: inline-block; margin-top: 12px; font-weight: 600; }
+h2.also { font-size: 17px; margin: 18px 0 10px; }
+details.more { margin-top: 10px; }
+details.more summary { cursor: pointer; font-weight: 600; padding: 10px 0; color: var(--accent, #1f5fbf); }
+details.more .cards { margin-top: 6px; }
+/* Entry: what the starting site does */
+.start-link .what { display: block; color: var(--muted, #555); margin-top: 2px; }

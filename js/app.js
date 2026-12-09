@@ -47,6 +47,19 @@
     return `<nav class="tiles" aria-label="Browse by goal">${C.intents.map(i =>
       `<a class="tile" href="#/intent/${encodeURIComponent(i.name)}"><span aria-hidden="true">${i.icon}</span>${esc(i.name)}</a>`).join('')}</nav>`;
   }
+  // The Resource entry for a URL, so a guide can say what its starting site does.
+  const normUrl = u => String(u || '').toLowerCase().replace(/^https?:\/\/(www\.)?/, '').replace(/\/+$/, '');
+  let byUrl;
+  function resourceFor(e) {
+    if (!byUrl) { byUrl = new Map(); for (const x of entries) if (x.type === 'Resource' && x.url && !byUrl.has(normUrl(x.url))) byUrl.set(normUrl(x.url), x); }
+    const r = byUrl.get(normUrl(e.url));
+    return r && r.id !== e.id ? r : null;
+  }
+  function moreList(items, shown, label) {
+    if (items.length <= shown) return `<ul class="cards">${items.map(card).join('')}</ul>`;
+    return `<ul class="cards">${items.slice(0, shown).map(card).join('')}</ul>
+      <details class="more"><summary>${esc(label)} (${items.length - shown} more)</summary><ul class="cards">${items.slice(shown).map(card).join('')}</ul></details>`;
+  }
   function setTitle(t) { document.title = t ? `${t} · The Know-How Compendium` : 'The Know-How Compendium'; }
 
   // ---------- pages ----------
@@ -65,7 +78,18 @@
     const items = r.results.slice(0, 40).map(x => index.byId.get(x.id)).filter(Boolean);
     let html = '';
     if (r.mode === 'all') {
-      html = `<p class="count">${r.results.length} result${r.results.length === 1 ? '' : 's'} for “${esc(q)}”</p><ul class="cards">${items.map(card).join('')}</ul>`;
+      const [best, ...rest] = items;
+      const step = best.first_step || '';
+      html = `<p class="count">Best match for “${esc(q)}”</p>
+        <div class="start-here"><span class="start-label">Start here</span>
+          <span class="type">${esc(best.type)}</span>
+          <a class="card-title" href="#/e/${esc(best.id)}">${esc(best.title)}</a>
+          ${best.summary ? `<p>${esc(best.summary)}</p>` : ''}
+          ${step ? `<p class="first"><strong>First step:</strong> ${esc(step)}</p>` : ''}
+          <a class="open" href="#/e/${esc(best.id)}">Open the full guide →</a></div>`;
+      if (rest.length) {
+        html += `<h2 class="also">Other good options</h2>` + moreList(rest, 4, 'More results');
+      }
       if (r.results.length > 40) html += `<p class="meta">Showing the best 40. Add a word to narrow it down.</p>`;
       html += missedLink(q);
     } else if (r.mode === 'closest') {
@@ -87,7 +111,7 @@
     const groups = {};
     for (const e of items) (groups[e.type] = groups[e.type] || []).push(e);
     view.innerHTML = `<p class="crumbs"><a href="#/">Home</a></p><h2>${esc(name)}</h2>` +
-      Object.keys(groups).map(t => `<h3>${esc(t)}s</h3><ul class="cards">${groups[t].map(card).join('')}</ul>`).join('');
+      Object.keys(groups).map(t => `<h3>${esc(t)}s</h3>` + moreList(groups[t], 8, `Show all ${groups[t].length} ${t.toLowerCase()}s`)).join('');
   }
 
   function entry(id) {
@@ -103,7 +127,11 @@
     let html = `<p class="crumbs"><a href="#/">Home</a></p><article class="entry">
       <h2>${esc(e.title)}</h2><p class="meta">${esc(meta)}</p>`;
     if (e.summary) html += `<p class="lead">${esc(e.summary)}</p>`;
-    if (url) html += `<section><h3>Where to start</h3><p><a class="primary-link" href="${esc(url)}" target="_blank" rel="noopener">${esc(e.url_label && e.url_label !== 'Starting reference' ? e.url_label : url.replace(/^https?:\/\/(www\.)?/, '').split('/')[0])} ↗</a></p></section>`;
+    if (url) {
+      const res = resourceFor(e);
+      const what = res ? (res.summary || '') : '';
+      html += `<section><h3>Where to start</h3><p class="start-link"><a class="primary-link" href="${esc(url)}" target="_blank" rel="noopener">${esc(e.url_label && e.url_label !== 'Starting reference' ? e.url_label : url.replace(/^https?:\/\/(www\.)?/, '').split('/')[0])} ↗</a>${what ? `<span class="what">${esc(what)}</span>` : ''}</p></section>`;
+    }
     if (e.first_step) html += `<section><h3>${steps.length ? 'First step' : 'What to do'}</h3><p>${esc(e.first_step)}</p></section>`;
     if (steps.length) html += `<section><h3>${e.type === 'Learning Path' ? 'The path' : 'Steps'}</h3><ol>${steps.map(s => `<li>${esc(s.charAt(0).toUpperCase() + s.slice(1))}</li>`).join('')}</ol></section>`;
     if (e.prompt) html += `<section><h3>Copy this prompt</h3><div class="prompt"><p id="prompt-text">${esc(e.prompt)}</p><button type="button" id="copy">Copy prompt</button></div></section>`;
