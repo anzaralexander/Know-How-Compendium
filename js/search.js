@@ -202,7 +202,25 @@
     return { mode: 'none', results: [] };
   }
 
-  const api = { buildIndex, search, normalize, stem, tokenize };
+  // Curated "Which do you mean?" choices (data/choices.csv) for searches known to have more than
+  // one goal. Only an exact match of the whole normalized search triggers them, so a specific
+  // search such as "check engine light" is never caught by the broad "car" choices.
+  function buildChoices(rows, index) {
+    const split = s => String(s || '').split(';').map(x => x.trim()).filter(Boolean);
+    const map = new Map();
+    for (const row of rows || []) {
+      const ids = split(row.ids).filter(id => !index || index.byId.has(id));
+      if (!row.choice || !ids.length) continue;
+      for (const w of split(row.search).map(x => normalize(x)).filter(Boolean)) {
+        if (!map.has(w)) map.set(w, []);
+        map.get(w).push({ label: row.choice, ids });
+      }
+    }
+    return map;
+  }
+  const choicesFor = (map, q) => (map && map.get(normalize(q))) || null;
+
+  const api = { buildIndex, search, normalize, stem, tokenize, buildChoices, choicesFor };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.KnowHowSearch = api;
 })(this);

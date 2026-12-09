@@ -30,16 +30,7 @@
     entries = e.filter(x => (x.status || 'Published') === 'Published');
     details = new Map(fd.map(d => [d.id, d]));
     index = S.buildIndex(entries, syn, fd);
-    // Curated "Which do you mean?" choices for searches known to have more than one goal.
-    // A search maps to its choices in file order; each choice lists the entries it leads to.
-    for (const row of ch) {
-      const ids = list(row.ids).filter(id => index.byId.has(id));
-      if (!row.choice || !ids.length) continue;
-      for (const w of list(row.search).map(x => S.normalize(x).trim()).filter(Boolean)) {
-        if (!choices.has(w)) choices.set(w, []);
-        choices.get(w).push({ label: row.choice, ids });
-      }
-    }
+    choices = S.buildChoices(ch, index);
     document.getElementById('data-version').textContent = C.dataVersion + ` · ${entries.length} entries`;
   }
 
@@ -87,7 +78,7 @@
       `<li><a href="#/e/${esc(e.id)}">${esc(e.title)}</a></li>`).join('')}</ul></section>` : '');
   }
 
-  const choicesFor = q => choices.get(S.normalize(q).trim()) || null;
+  const choicesFor = q => S.choicesFor(choices, q);
   const choiceHref = (q, i, c) => c.ids.length === 1 ? `#/e/${esc(c.ids[0])}` : `#/pick/${encodeURIComponent(i)}/${encodeURIComponent(q)}`;
   function whichDoYouMean(q, cs) {
     return `<section class="choices" aria-label="Which do you mean?"><h2>Which do you mean?</h2>
