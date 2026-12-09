@@ -47,7 +47,7 @@ C045,fix my phone,(none),,Must not show choices; expected IDs in normal top 3
 C046,civil engineer,(none),F-0001,Must not show choices; expected IDs in normal top 3
 C047,3d printer bed adhesion,(none),G-0023,Must not show choices; expected IDs in normal top 3
 C048,app,Build an app quickly,D-0003; G-0039,ChatGPT Batch 15C
-C049,app,Make a simple phone app,R-0063,ChatGPT Batch 15C
+C049,app,Make a simple phone app,P-0020; R-0063,ChatGPT Batch 15C
 C050,study,Study or learn a skill,G-0059,ChatGPT Batch 15C
 C051,study,Remember facts long term,R-0008,ChatGPT Batch 15C
 C052,study,Practice with an AI tutor,G-0006,ChatGPT Batch 15C

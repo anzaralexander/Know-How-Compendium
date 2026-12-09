@@ -164,3 +164,6 @@ T162,smoke alarm beeping,Phrase,exists,G-0068,,,Respond to a chirping smoke alar
 T163,tire pressure light,Phrase,exists,G-0069,,,Check and adjust car tire pressure safely,,,Claude Batch 14 review,
 T164,security deposit,Short keyword,exists,G-0070,,,Review a first apartment lease,,,Claude Batch 14 review,
 T165,renting my first apartment,Vague task,exists,G-0070,,,Review a first apartment lease,,,Claude Batch 14 review,
+T166,learn app development,Phrase,exists,P-0020,R-0063,,Learn to build a mobile app,MIT App Inventor,,Claude Batch 15B review,
+T167,build an android app,Phrase,exists,P-0020,R-0063,,Learn to build a mobile app,MIT App Inventor,,Claude Batch 15B review,
+T168,how do i make a phone app,Vague task,exists,P-0020,R-0063,,Learn to build a mobile app,MIT App Inventor,,Claude Batch 15B review,
