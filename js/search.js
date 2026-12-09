@@ -18,7 +18,7 @@
     : root.MiniSearch;
 
   const STOP = new Set(('a an the my i me im to how do does did can could should what whats which who ' +
-    'is are was be it its of and or in on at for with from by about want need some any ' +
+    'is are was be has have it its of and or in on at for with from by about want need some any ' +
     'please way best good new your you we our this that there not dont wont cant isnt doesnt').split(' '));
   const OPTIONAL = new Set(('learn learning fix fixing build building find finding make making get ' +
     'getting use using start starting help tips tip guide basics beginner become').split(' '));

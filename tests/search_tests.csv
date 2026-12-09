@@ -46,7 +46,7 @@ T044,what does a civil engineer do,Profession,exists,F-0001; R-0099,,,Civil engi
 T045,civil engineer,Profession,exists,F-0001,,,Civil engineering,,,Original 121,
 T046,mechanical engineering,Profession,exists,F-0002,,,Mechanical engineering,,,Original 121,
 T047,aerospace engineer,Profession,exists,F-0005,,,Aerospace engineering,,,Original 121,
-T048,which engineering major,Vague task,exists,G-0018; R-0291; P-0015,,,Choose an engineering field | Oregon State — Types of Engineering | Explore engineering careers,,,Original 121,
+T048,which engineering major,Vague task,exists,G-0018; R-0291; P-0013,,,Choose an engineering field | Oregon State — Types of Engineering | Explore engineering,,,Original 121,
 T049,engineering salary,Phrase,exists,R-0198; R-0164,,,BLS Engineering Careers | BLS Occupational Outlook Handbook,,,Original 121,
 T050,3d printing,Short keyword,exists,G-0023; F-0044; P-0018; R-0102,,,Fix 3D print bed adhesion | Additive manufacturing engineering | Make a functional 3D print | Printables,,,Original 121,
 T051,3d printer not sticking,Vague task,exists,G-0023; R-0296,,,Fix 3D print bed adhesion | Prusa — First Layer Issues,,,Original 121,Plural/stem 'printer' vs 'print'
@@ -63,7 +63,7 @@ T061,fix my phone,Phrase,exists,R-0070,,,iFixit,,,Original 121,
 T062,cracked phone screen,Vague task,exists,R-0070,,,iFixit,,,Original 121,Needs alias
 T063,laptop slow,Vague task,exists,G-0054,,,,,,Original 121,Batch08: new full answer
 T064,build a pc,Phrase,not indexed yet,P-0007; R-0059,,,Build a PC | PCPartPicker,,,Original 121,Roadmap not indexed; 2-letter 'pc'
-T065,computer,Short keyword,exists,R-0059; R-0064; F-0036; R-0003,,,PCPartPicker | Harvard CS50 | Computer hardware & embedded engineering | LearnFree,,,Original 121,Broad
+T065,computer,Short keyword,exists,R-0059; R-0064; F-0036; R-0003; P-0007; D-0011,,,PCPartPicker | Harvard CS50 | Computer hardware & embedded engineering | LearnFree | Build a PC | Find compatible computer parts,,,Original 121,Broad
 T066,internship,Short keyword,exists,G-0019; R-0292,,,Find an engineering internship | Handshake — Engineering Internships,,,Original 121,
 T067,summer job,Phrase,exists,G-0011; R-0156,,,Find a job or apprenticeship | Indeed,,,Original 121,
 T068,job,Short keyword,exists,G-0011; P-0011,,,Find a job or apprenticeship | Find a job,,,Original 121,
@@ -136,7 +136,7 @@ T134,get my credit report without paying,Phrase,exists,R-0171,,,AnnualCreditRepo
 T135,add up a column of numbers in excel,Phrase,exists,R-0178,,,Microsoft Excel Help,,,ChatGPT proposed student-style queries (not student feedback),
 T136,test arduino code without owning a board,Phrase,exists,R-0080; G-0004; D-0001,,,Wokwi | Try robotics without buying parts | Simulate a robot before buying parts,,,ChatGPT proposed student-style queries (not student feedback),
 T137,find a scientific paper for a school report,Phrase,exists,R-0051,,,Google Scholar,,,ChatGPT proposed student-style queries (not student feedback),
-T138,which library has this book,Vague task,exists,R-0050,,,WorldCat,,,ChatGPT proposed student-style queries (not student feedback),
+T138,which library has this book,Vague task,exists,R-0050; G-0005,,,WorldCat | Find free books and audiobooks,,,ChatGPT proposed student-style queries (not student feedback), Batch 12: G-0005 now explains Libby shows which saved library has a copy.
 T139,was my email address leaked,Vague task,exists,R-0071,,,Have I Been Pwned,,,ChatGPT proposed student-style queries (not student feedback),
 T140,check if my business name is taken,Phrase,exists,G-0022; R-0293,,,Protect a business name or logo | USPTO — Trademark Basics,,,ChatGPT proposed student-style queries (not student feedback),Trademark search is not a guarantee of availability.
 T141,get paid while learning a trade,Phrase,exists,R-0161; D-0007; P-0019,,,Apprenticeship.gov | Find jobs that pay while you learn | Choose a skilled trade or technical training program,,,ChatGPT proposed student-style queries (not student feedback),
