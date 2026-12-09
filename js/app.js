@@ -146,6 +146,8 @@
     if (e.check) html += `<section class="note"><h3>Check before you act</h3><p>${esc(e.check)}</p></section>`;
     if (e.safety) html += `<section class="note safety"><h3>Safety</h3><p>${esc(e.safety)}</p></section>`;
     if (e.evidence) html += `<section><h3>How you know you can do it</h3><p>${esc(e.evidence)}</p></section>`;
+    if (e.common_mistake) html += `<section class="note mistake"><h3>Common mistake</h3><p>${esc(e.common_mistake)}</p></section>`;
+    if (e.why_this) html += `<section><h3>Why this one</h3><p>${esc(e.why_this)}</p></section>`;
     if (e.pro_tip) html += `<section class="tip"><h3>Pro tip</h3><p>${esc(e.pro_tip)}</p></section>`;
     if (d) {
       const rows = [['What the work involves', d.actual_work], ['Real deliverables', d.deliverables], ['Typical entry-level tasks', d.entry_level_tasks],
