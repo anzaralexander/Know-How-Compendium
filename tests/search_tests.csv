@@ -102,7 +102,7 @@ T100,edit videos,Phrase,exists,G-0061,,,,,,Original 121,Batch08: new full answer
 T101,photography,Short keyword,exists,G-0062,,,,,,Original 121,Batch08: new full answer
 T102,public speaking,Phrase,exists,G-0063,,,,,,Original 121,Batch08: new full answer
 T103,negotiate salary,Phrase,exists,G-0064,R-0167,,Glassdoor,,,Original 121,Batch08: new full answer
-T104,interview,Short keyword,exists,G-0002; P-0012; G-0035,,,Practice a job interview | Prepare for an interview | Mock interview,,,Original 121,
+T104,interview,Short keyword,exists,G-0002; P-0012,,,Practice a job interview | Prepare for an interview,,,Original 121,
 T105,job interview tips,Phrase,exists,G-0002; R-0168,,,Practice a job interview | CareerOneStop Interview Practice,,,Original 121,
 T106,passwords,Short keyword,exists,R-0195,,,CISA Secure Our World,,,Original 121,
 T107,phishing,Short keyword,exists,R-0195; R-0175,,,CISA Secure Our World | FTC Consumer Advice,,,Original 121,
@@ -154,3 +154,7 @@ T152,what does each deduction on my paycheck mean,Vague task,gap,,,,Read your fi
 T153,smoke detector keeps chirping,Vague task,gap,,,,Respond to a chirping smoke alarm safely,,,ChatGPT proposed student-style queries (not student feedback),Proposed gap; distinguish low-battery chirps from an active alarm.
 T154,how do i check my car tire pressure,Phrase,gap,,R-0289; G-0017,,Check and adjust car tire pressure safely,CarCareKiosk | Maintain or troubleshoot your car,,ChatGPT proposed student-style queries (not student feedback),Proposed gap; generic car maintenance is partial pending review.
 T155,what should i check before signing an apartment lease,Phrase,gap,,,,Review a first apartment lease,,,ChatGPT proposed student-style queries (not student feedback),Proposed gap; local tenant law varies.
+T156,civil engineer,Profession,exists,F-0001,,,Civil engineering,,,ChatGPT Batch 11 search review,Occupation query should lead with the field guide.
+T157,mechanic,Profession,exists,F-0051,,,Automotive service technician / mechanic,,,ChatGPT Batch 11 search review,Exact occupation above Agricultural Mechanics textbook.
+T158,ai,Short keyword,exists,G-0030; R-0009,G-0006,,Use AI effectively | ChatGPT,Learn with AI without becoming dependent,,ChatGPT Batch 11 search review,Broad query: Top matches without a forced Start here.
+T159,which engineering major,Phrase,exists,G-0018; R-0198; R-0291,,,Choose an engineering field | BLS Engineering Careers | Oregon State — Types of Engineering,,,ChatGPT Batch 11 search review,Car components resource should not lead.

@@ -5,7 +5,10 @@ window.KNOWHOW_CONFIG = {
   missedSearchFormUrl: '',
 
   // Release label shown in the footer.
-  dataVersion: 'Data: V4 draft r9',
+  dataVersion: 'Data: V4 draft r11',
+
+  // Entries merged into another one: old links go to the new entry.
+  moved: { 'G-0035': 'G-0002' },
 
   // Homepage tiles, in order. Each one lists entries with that intent.
   intents: [

@@ -11,6 +11,7 @@
 //  5. Every remaining word must match (AND). If nothing matches, offer
 //     "closest matches" that share most of the words.
 //  6. Score x type boost x priority boost.
+//  7. Entries whose title or an alias is exactly the query rank higher.
 (function (root) {
   const MiniSearch = (typeof module !== 'undefined' && module.exports)
     ? require('../vendor/minisearch.js')
@@ -133,6 +134,12 @@
     return orResults;
   }
 
+  function hasPhrase(e, phrase) {
+    if (!e) return false;
+    return [e.title, ...String(e.aliases || '').split(';')]
+      .some(t => ' ' + tokenize(t).filter(w => !STOP.has(w)).join(' ') + ' ' === phrase);
+  }
+
   function search(index, query) {
     if (NAVIGATION.has(normalize(query).trim())) return { mode: 'navigate', results: [] };
     let q = ' ' + normalize(query) + ' ';
@@ -179,6 +186,13 @@
         const have = new Set(results.map(r => r.id));
         results = results.concat(closest(index, required, opts).filter(r => !have.has(r.id)).slice(0, 5));
       }
+      // An entry whose title or one of its aliases is exactly what the student typed
+      // ("mechanic", "civil engineer", "which engineering major") is a direct answer:
+      // rank it above entries that only match the words loosely or through stemming.
+      const phrase = ' ' + words.join(' ') + ' ';
+      results = results
+        .map(r => (hasPhrase(index.byId.get(r.id), phrase) ? { ...r, score: r.score * 1.5 } : r))
+        .sort((a, b) => b.score - a.score);
       return { mode: 'all', results };
     }
     if (required.length >= 2) {

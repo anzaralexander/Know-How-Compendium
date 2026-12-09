@@ -9,6 +9,11 @@
   let index, entries, details;
 
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  // Entry text may point to another entry as [G-0004]; show that as a link with the entry's title.
+  const txt = s => esc(s).replace(/\[([GPFRD]-\d{4})\]/g, (m, id) => {
+    const t = index && index.byId.get(id);
+    return t ? `<a href="#/e/${id}">${esc(t.title)}</a>` : esc(id);
+  });
   const safeUrl = u => (/^https?:\/\//i.test(u || '') ? u : '');
   const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (_) { return u; } };
   const list = s => String(s || '').split(';').map(x => x.trim()).filter(Boolean);
@@ -123,6 +128,8 @@
   }
 
   function entry(id) {
+    const moved = (C.moved || {})[id];
+    if (moved && !index.byId.has(id)) { location.replace('#/e/' + moved); return; }
     const e = index.byId.get(id);
     if (!e) { view.innerHTML = `<p>That entry doesn't exist (anymore). <a href="#/">Go to the homepage</a>.</p>`; return; }
     setTitle(e.title);
@@ -140,15 +147,15 @@
       const what = res ? (res.summary || '') : '';
       html += `<section><h3>Where to start</h3><p class="start-link"><a class="primary-link" href="${esc(url)}" target="_blank" rel="noopener">${esc(e.url_label && e.url_label !== 'Starting reference' ? e.url_label : url.replace(/^https?:\/\/(www\.)?/, '').split('/')[0])} ↗</a>${what ? `<span class="what">${esc(what)}</span>` : ''}</p></section>`;
     }
-    if (e.first_step) html += `<section><h3>${steps.length ? 'First step' : 'What to do'}</h3><p>${esc(e.first_step)}</p></section>`;
-    if (steps.length) html += `<section><h3>${e.type === 'Learning Path' ? 'The path' : 'Steps'}</h3><ol>${steps.map(s => `<li>${esc(s.charAt(0).toUpperCase() + s.slice(1))}</li>`).join('')}</ol></section>`;
+    if (e.first_step) html += `<section><h3>${steps.length ? 'First step' : 'What to do'}</h3><p>${txt(e.first_step)}</p></section>`;
+    if (steps.length) html += `<section><h3>${e.type === 'Learning Path' ? 'The path' : 'Steps'}</h3><ol>${steps.map(s => `<li>${txt(s.charAt(0).toUpperCase() + s.slice(1))}</li>`).join('')}</ol></section>`;
     if (e.prompt) html += `<section><h3>Copy this prompt</h3><div class="prompt"><p id="prompt-text">${esc(e.prompt)}</p><button type="button" id="copy">Copy prompt</button></div></section>`;
-    if (e.check) html += `<section class="note"><h3>Check before you act</h3><p>${esc(e.check)}</p></section>`;
+    if (e.check) html += `<section class="note"><h3>Check before you act</h3><p>${txt(e.check)}</p></section>`;
     if (e.safety) html += `<section class="note safety"><h3>Safety</h3><p>${esc(e.safety)}</p></section>`;
     if (e.evidence) html += `<section><h3>How you know you can do it</h3><p>${esc(e.evidence)}</p></section>`;
     if (e.common_mistake) html += `<section class="note mistake"><h3>Common mistake</h3><p>${esc(e.common_mistake)}</p></section>`;
     if (e.why_this) html += `<section><h3>Why this one</h3><p>${esc(e.why_this)}</p></section>`;
-    if (e.pro_tip) html += `<section class="tip"><h3>Pro tip</h3><p>${esc(e.pro_tip)}</p></section>`;
+    if (e.pro_tip) html += `<section class="tip"><h3>Pro tip</h3><p>${txt(e.pro_tip)}</p></section>`;
     if (d) {
       const rows = [['What the work involves', d.actual_work], ['Real deliverables', d.deliverables], ['Typical entry-level tasks', d.entry_level_tasks],
         ['Field vs office', d.field_vs_office], ['Industry tools (examples)', d.tools], ['Standards and references', d.standards],
