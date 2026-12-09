@@ -1,55 +1,56 @@
 Test ID,Query,Choice,Expected IDs,Note
-C001,app,Build an app quickly,D-0003; G-0039,ChatGPT Batch 15A
-C002,app,Learn app development,P-0006; G-0003,ChatGPT Batch 15A
-C003,app,Make a first game,G-0051,ChatGPT Batch 15A
-C004,car,Fix or maintain my car,G-0017; P-0009; P-0016,ChatGPT Batch 15A
-C005,car,Find replacement car parts,G-0001,ChatGPT Batch 15A
-C006,car,Buy a used car,P-0008,ChatGPT Batch 15A
-C007,car,Explore automotive careers,F-0051; F-0029,ChatGPT Batch 15A
-C008,robot,Try robotics without hardware,G-0004; D-0001,ChatGPT Batch 15A
-C009,robot,Build a physical robot,P-0003,ChatGPT Batch 15A
-C010,robot,Explore robotics engineering,F-0032,ChatGPT Batch 15A
-C011,ai,Use AI for tasks,G-0030; G-0031,ChatGPT Batch 15A
-C012,ai,Learn with AI,G-0006; G-0042,ChatGPT Batch 15A
-C013,ai,Build with AI,G-0039; P-0004,ChatGPT Batch 15A
-C014,ai,Run AI locally,R-0030; G-0041,ChatGPT Batch 15A
-C015,3d print,Fix a print problem,G-0023,ChatGPT Batch 15A
-C016,3d print,Design a printable part,P-0018; G-0029,ChatGPT Batch 15A
-C017,3d print,Explore additive manufacturing,F-0044,ChatGPT Batch 15A
-C018,job,Find a job,G-0011; P-0011,ChatGPT Batch 15A
-C019,job,Practice an interview,G-0002,ChatGPT Batch 15A
-C020,job,Negotiate a job offer,G-0064,ChatGPT Batch 15A
-C021,job,Find paid trade training,D-0007; P-0019,ChatGPT Batch 15A
-C022,coding,Write my first program,G-0003,ChatGPT Batch 15A
-C023,coding,Learn programming fundamentals,P-0006,ChatGPT Batch 15A
-C024,coding,Build software with AI,G-0039; D-0003,ChatGPT Batch 15A
-C025,coding,Explore software engineering,F-0019,ChatGPT Batch 15A
-C026,engineering,Choose an engineering field,G-0018; P-0013,ChatGPT Batch 15A
-C027,engineering,Find an engineering internship,G-0019,ChatGPT Batch 15A
-C028,engineering,Explore technician careers,F-0057; P-0019,ChatGPT Batch 15A
-C029,engineering,Practice engineering calculations,G-0028,ChatGPT Batch 15A
-C030,electronics,Learn basic electrical circuits,G-0014,ChatGPT Batch 15A
-C031,electronics,Learn to solder,G-0050,ChatGPT Batch 15A
-C032,electronics,Plan household electrical work,G-0058,ChatGPT Batch 15A
-C033,electronics,Explore electrical engineering,F-0003; F-0035,ChatGPT Batch 15A
-C034,business,Plan a new business,G-0020; P-0014,ChatGPT Batch 15A
-C035,business,Start a service business,P-0017,ChatGPT Batch 15A
-C036,business,Protect a business name,G-0022,ChatGPT Batch 15A
-C037,pc,Build a desktop PC,P-0007; D-0011,ChatGPT Batch 15A
-C038,pc,Speed up my laptop,G-0054,ChatGPT Batch 15A
-C039,pc,Run AI on my computer,R-0030; G-0041,ChatGPT Batch 15A
-C040,study,Study for a test,G-0059,ChatGPT Batch 15A
-C041,study,Learn a skill independently,G-0059; G-0042,ChatGPT Batch 15A
-C042,study,Practice with an AI tutor,G-0006,ChatGPT Batch 15A
-C043,study,Practice identifying visual features,G-0013,ChatGPT Batch 15A
-C044,home repair,Plan a room renovation,G-0008; P-0010,ChatGPT Batch 15A
-C045,home repair,Fix a plumbing problem,G-0055; G-0056; G-0057,ChatGPT Batch 15A
-C046,home repair,Fix an appliance,G-0024; G-0048,ChatGPT Batch 15A
-C047,home repair,Plan household electrical work,G-0058,ChatGPT Batch 15A
-C048,check engine light,(none),G-0044,Must not show choices; expected IDs in normal top 3
-C049,flat tire,(none),G-0066,Must not show choices; expected IDs in normal top 3
-C050,learn python,(none),G-0003; P-0006,Must not show choices; expected IDs in normal top 3
-C051,robotics engineering,(none),F-0032,Must not show choices; expected IDs in normal top 3
-C052,fix my phone,(none),,Must not show choices; expected IDs in normal top 3
-C053,civil engineer,(none),F-0001,Must not show choices; expected IDs in normal top 3
-C054,3d printer bed adhesion,(none),G-0023,Must not show choices; expected IDs in normal top 3
+C001,car,Fix or maintain my car,G-0017; P-0009; P-0016,ChatGPT Batch 15A
+C002,car,Find replacement car parts,G-0001,ChatGPT Batch 15A
+C003,car,Buy a used car,P-0008,ChatGPT Batch 15A
+C004,car,Explore automotive careers,F-0051; F-0029,ChatGPT Batch 15A
+C005,robot,Try robotics without hardware,G-0004; D-0001,ChatGPT Batch 15A
+C006,robot,Build a physical robot,P-0003,ChatGPT Batch 15A
+C007,robot,Explore robotics engineering,F-0032,ChatGPT Batch 15A
+C008,ai,Use AI for tasks,G-0030; G-0031,ChatGPT Batch 15A
+C009,ai,Learn with AI,G-0006; G-0042,ChatGPT Batch 15A
+C010,ai,Build with AI,G-0039; P-0004,ChatGPT Batch 15A
+C011,ai,Run AI locally,R-0030; G-0041,ChatGPT Batch 15A
+C012,3d print,Fix a print problem,G-0023,ChatGPT Batch 15A
+C013,3d print,Design a printable part,P-0018; G-0029,ChatGPT Batch 15A
+C014,3d print,Explore additive manufacturing,F-0044,ChatGPT Batch 15A
+C015,job,Find a job,G-0011; P-0011,ChatGPT Batch 15A
+C016,job,Practice an interview,G-0002,ChatGPT Batch 15A
+C017,job,Negotiate a job offer,G-0064,ChatGPT Batch 15A
+C018,job,Find paid trade training,D-0007; P-0019,ChatGPT Batch 15A
+C019,coding,Write my first program,G-0003,ChatGPT Batch 15A
+C020,coding,Learn programming fundamentals,P-0006,ChatGPT Batch 15A
+C021,coding,Build software with AI,G-0039; D-0003,ChatGPT Batch 15A
+C022,coding,Explore software engineering,F-0019,ChatGPT Batch 15A
+C023,engineering,Choose an engineering field,G-0018; P-0013,ChatGPT Batch 15A
+C024,engineering,Find an engineering internship,G-0019,ChatGPT Batch 15A
+C025,engineering,Explore technician careers,F-0057; P-0019,ChatGPT Batch 15A
+C026,engineering,Practice engineering calculations,G-0028,ChatGPT Batch 15A
+C027,electronics,Learn basic electrical circuits,G-0014,ChatGPT Batch 15A
+C028,electronics,Learn to solder,G-0050,ChatGPT Batch 15A
+C029,electronics,Plan household electrical work,G-0058,ChatGPT Batch 15A
+C030,electronics,Explore electrical engineering,F-0003; F-0035,ChatGPT Batch 15A
+C031,business,Plan a new business,G-0020; P-0014,ChatGPT Batch 15A
+C032,business,Start a service business,P-0017,ChatGPT Batch 15A
+C033,business,Protect a business name,G-0022,ChatGPT Batch 15A
+C034,pc,Build a desktop PC,P-0007; D-0011,ChatGPT Batch 15A
+C035,pc,Speed up my laptop,G-0054,ChatGPT Batch 15A
+C036,pc,Run AI on my computer,R-0030; G-0041,ChatGPT Batch 15A
+C037,home repair,Plan a room renovation,G-0008; P-0010,ChatGPT Batch 15A
+C038,home repair,Fix a plumbing problem,G-0055; G-0056; G-0057,ChatGPT Batch 15A
+C039,home repair,Fix an appliance,G-0024; G-0048,ChatGPT Batch 15A
+C040,home repair,Plan household electrical work,G-0058,ChatGPT Batch 15A
+C041,check engine light,(none),G-0044,Must not show choices; expected IDs in normal top 3
+C042,flat tire,(none),G-0066,Must not show choices; expected IDs in normal top 3
+C043,learn python,(none),G-0003; P-0006,Must not show choices; expected IDs in normal top 3
+C044,robotics engineering,(none),F-0032,Must not show choices; expected IDs in normal top 3
+C045,fix my phone,(none),,Must not show choices; expected IDs in normal top 3
+C046,civil engineer,(none),F-0001,Must not show choices; expected IDs in normal top 3
+C047,3d printer bed adhesion,(none),G-0023,Must not show choices; expected IDs in normal top 3
+C048,app,Build an app quickly,D-0003; G-0039,ChatGPT Batch 15C
+C049,app,Make a simple phone app,R-0063,ChatGPT Batch 15C
+C050,study,Study or learn a skill,G-0059,ChatGPT Batch 15C
+C051,study,Remember facts long term,R-0008,ChatGPT Batch 15C
+C052,study,Practice with an AI tutor,G-0006,ChatGPT Batch 15C
+C053,study for a test,(none),G-0059,ChatGPT Batch 15C
+C054,flashcards,(none),R-0008,ChatGPT Batch 15C
+C055,make an android app,(none),R-0063,ChatGPT Batch 15C

@@ -5,7 +5,7 @@ window.KNOWHOW_CONFIG = {
   missedSearchFormUrl: 'https://docs.google.com/forms/d/e/1FAIpQLScs4sw__8mscV07Bnm_eZsIDebgcDgMSZOCYNiHpEN0xedPgg/viewform?usp=pp_url&entry.114128240={q}',
 
   // Release label shown in the footer.
-  dataVersion: 'Data: V4 draft r15',
+  dataVersion: 'Data: V4 draft r16',
 
   // Entries merged into another one: old links go to the new entry.
   moved: { 'G-0035': 'G-0002', 'P-0001': 'G-0059', 'P-0015': 'P-0013', 'D-0004': 'G-0005' },

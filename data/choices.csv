@@ -1,7 +1,6 @@
 search,choice,ids
 app; apps; make an app; create an app,Build an app quickly,D-0003; G-0039
-app; apps; make an app; create an app,Learn app development,P-0006; G-0003
-app; apps; make an app; create an app,Make a first game,G-0051
+app; apps; make an app; create an app,Make a simple phone app,R-0063
 car; cars; my car,Fix or maintain my car,G-0017; P-0009; P-0016
 car; cars; my car,Find replacement car parts,G-0001
 car; cars; my car,Buy a used car,P-0008
@@ -38,10 +37,9 @@ business; small business; start a business,Protect a business name,G-0022
 pc; computer; laptop,Build a desktop PC,P-0007; D-0011
 pc; computer; laptop,Speed up my laptop,G-0054
 pc; computer; laptop,Run AI on my computer,R-0030; G-0041
-study; studying; learning,Study for a test,G-0059
-study; studying; learning,Learn a skill independently,G-0059; G-0042
+study; studying; learning,Study or learn a skill,G-0059
+study; studying; learning,Remember facts long term,R-0008
 study; studying; learning,Practice with an AI tutor,G-0006
-study; studying; learning,Practice identifying visual features,G-0013
 home repair; diy; home improvement,Plan a room renovation,G-0008; P-0010
 home repair; diy; home improvement,Fix a plumbing problem,G-0055; G-0056; G-0057
 home repair; diy; home improvement,Fix an appliance,G-0024; G-0048
