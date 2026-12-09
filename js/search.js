@@ -117,6 +117,22 @@
   // Words that mean "show me what's here" rather than a topic.
   const NAVIGATION = new Set(['help', 'home', 'menu', 'start', 'browse', 'topics', 'categories', 'everything', 'what can i do', 'what is this']);
 
+  function closest(index, required, opts) {
+    const need = Math.ceil(required.length / 2);
+    const orResults = index.ms.search(
+      { combineWith: 'OR', queries: required.map((w, i) => termQuery(index, w, i === required.length - 1)) }, opts)
+      .filter(r => {
+        const matched = new Set(r.queryTerms.map(stem));
+        let hits = 0;
+        for (const w of required) {
+          const alts = index.synonyms.get(stem(w)) || [stem(w)];
+          if (alts.some(a => matched.has(a) || [...matched].some(m => m.startsWith(a)))) hits++;
+        }
+        return hits >= need;
+      });
+    return orResults;
+  }
+
   function search(index, query) {
     if (NAVIGATION.has(normalize(query).trim())) return { mode: 'navigate', results: [] };
     let q = ' ' + normalize(query) + ' ';
@@ -157,21 +173,16 @@
           .map(r => ({ ...r, score: r.score + 0.5 * (extra.get(r.id) || 0) }))
           .sort((a, b) => b.score - a.score);
       }
+      // Very few exact matches: add the closest partial matches after them so a student
+      // still sees alternatives (e.g. "flat tire" shows the bike guide and the car guide).
+      if (results.length < 3 && required.length >= 2) {
+        const have = new Set(results.map(r => r.id));
+        results = results.concat(closest(index, required, opts).filter(r => !have.has(r.id)).slice(0, 5));
+      }
       return { mode: 'all', results };
     }
     if (required.length >= 2) {
-      const need = Math.ceil(required.length / 2);
-      const orResults = index.ms.search(
-        { combineWith: 'OR', queries: required.map((w, i) => termQuery(index, w, i === required.length - 1)) }, opts)
-        .filter(r => {
-          const matched = new Set(r.queryTerms.map(stem));
-          let hits = 0;
-          for (const w of required) {
-            const alts = index.synonyms.get(stem(w)) || [stem(w)];
-            if (alts.some(a => matched.has(a) || [...matched].some(m => m.startsWith(a)))) hits++;
-          }
-          return hits >= need;
-        });
+      const orResults = closest(index, required, opts);
       if (orResults.length) return { mode: 'closest', results: orResults.slice(0, 10) };
     }
     return { mode: 'none', results: [] };
