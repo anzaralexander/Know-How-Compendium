@@ -150,11 +150,17 @@ T148,my boss offered less money than i expected,Vague task,exists,G-0064,,,Negot
 T149,free software to cut clips together,Phrase,exists,G-0061,,,Edit a first video,,,ChatGPT proposed student-style queries (not student feedback),
 T150,where do i find a manual for my appliance,Phrase,exists,R-0117,,,ManualsLib,,,ChatGPT proposed student-style queries (not student feedback),
 T151,how do i put on a spare tire,Phrase,exists,G-0066,G-0017; R-0132,,Change a flat car tire safely,Maintain or troubleshoot your car | Car Care Council,,ChatGPT proposed student-style queries (not student feedback),Pending new guide ID; promote to exists only after accepted.
-T152,what does each deduction on my paycheck mean,Vague task,gap,,,,Read your first pay stub,,,ChatGPT proposed student-style queries (not student feedback),Proposed gap; inspect existing financial resources for a full answer before adding content.
-T153,smoke detector keeps chirping,Vague task,gap,,,,Respond to a chirping smoke alarm safely,,,ChatGPT proposed student-style queries (not student feedback),Proposed gap; distinguish low-battery chirps from an active alarm.
-T154,how do i check my car tire pressure,Phrase,gap,,R-0289; G-0017,,Check and adjust car tire pressure safely,CarCareKiosk | Maintain or troubleshoot your car,,ChatGPT proposed student-style queries (not student feedback),Proposed gap; generic car maintenance is partial pending review.
-T155,what should i check before signing an apartment lease,Phrase,gap,,,,Review a first apartment lease,,,ChatGPT proposed student-style queries (not student feedback),Proposed gap; local tenant law varies.
+T152,what does each deduction on my paycheck mean,Vague task,exists,G-0067,,,Read your first pay stub,,,ChatGPT proposed student-style queries (not student feedback),Proposed gap; inspect existing financial resources for a full answer before adding content. Answered by Batch 14 gap guide.
+T153,smoke detector keeps chirping,Vague task,exists,G-0068,,,Respond to a chirping smoke alarm safely,,,ChatGPT proposed student-style queries (not student feedback),Proposed gap; distinguish low-battery chirps from an active alarm. Answered by Batch 14 gap guide.
+T154,how do i check my car tire pressure,Phrase,exists,G-0069,R-0289; G-0017,,Check and adjust car tire pressure safely,CarCareKiosk | Maintain or troubleshoot your car,,ChatGPT proposed student-style queries (not student feedback),Proposed gap; generic car maintenance is partial pending review. Answered by Batch 14 gap guide.
+T155,what should i check before signing an apartment lease,Phrase,exists,G-0070,,,Review a first apartment lease,,,ChatGPT proposed student-style queries (not student feedback),Proposed gap; local tenant law varies. Answered by Batch 14 gap guide.
 T156,civil engineer,Profession,exists,F-0001,,,Civil engineering,,,ChatGPT Batch 11 search review,Occupation query should lead with the field guide.
 T157,mechanic,Profession,exists,F-0051,,,Automotive service technician / mechanic,,,ChatGPT Batch 11 search review,Exact occupation above Agricultural Mechanics textbook.
 T158,ai,Short keyword,exists,G-0030; R-0009,G-0006,,Use AI effectively | ChatGPT,Learn with AI without becoming dependent,,ChatGPT Batch 11 search review,Broad query: Top matches without a forced Start here.
 T159,which engineering major,Phrase,exists,G-0018; R-0198; R-0291,,,Choose an engineering field | BLS Engineering Careers | Oregon State — Types of Engineering,,,ChatGPT Batch 11 search review,Car components resource should not lead.
+T160,pay stub,Short keyword,exists,G-0067,,,Read your first pay stub,,,Claude Batch 14 review,
+T161,why is my paycheck so small,Vague task,exists,G-0067,,,Read your first pay stub,,,Claude Batch 14 review,
+T162,smoke alarm beeping,Phrase,exists,G-0068,,,Respond to a chirping smoke alarm safely,,,Claude Batch 14 review,
+T163,tire pressure light,Phrase,exists,G-0069,,,Check and adjust car tire pressure safely,,,Claude Batch 14 review,
+T164,security deposit,Short keyword,exists,G-0070,,,Review a first apartment lease,,,Claude Batch 14 review,
+T165,renting my first apartment,Vague task,exists,G-0070,,,Review a first apartment lease,,,Claude Batch 14 review,
