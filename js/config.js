@@ -2,7 +2,7 @@
 window.KNOWHOW_CONFIG = {
   // Link for "Didn't find it?". Leave empty to hide the link.
   // Google Forms "pre-filled link": put {q} where the search words should go.
-  missedSearchFormUrl: '',
+  missedSearchFormUrl: 'https://docs.google.com/forms/d/e/1FAIpQLScs4sw__8mscV07Bnm_eZsIDebgcDgMSZOCYNiHpEN0xedPgg/viewform?usp=pp_url&entry.114128240={q}',
 
   // Release label shown in the footer.
   dataVersion: 'Data: V4 draft r13',
