@@ -1,4 +1,4 @@
-// The Know-How Compendium website: loads the CSV data, builds the search index
+// Know-How Shortcuts website: loads the CSV data, builds the search index
 // and shows the homepage, search results, intent lists and entry pages.
 (function () {
   const C = window.KNOWHOW_CONFIG;
@@ -67,7 +67,7 @@
     return `<ul class="cards">${items.slice(0, shown).map(card).join('')}</ul>
       <details class="more"><summary>${esc(label)} (${items.length - shown} more)</summary><ul class="cards">${items.slice(shown).map(card).join('')}</ul></details>`;
   }
-  function setTitle(t) { document.title = t ? `${t} · The Know-How Compendium` : 'The Know-How Compendium'; }
+  function setTitle(t) { document.title = t ? `${t} · Know-How Shortcuts` : 'Know-How Shortcuts'; }
 
   // ---------- pages ----------
   function home() {

@@ -1,6 +1,8 @@
-# The Know-How Compendium (website)
+# Know-How Shortcuts (website)
 
-Practical know-how for real-world goals: what exists, what's possible and where to start.
+**What works. Where to start. How to do it.**
+
+Know-How Shortcuts (formerly The Know-How Compendium) gives students the practical answers an expert would give.
 This repository holds the student website. The master workbook stays the single source of content.
 
 ## How a release works
@@ -22,6 +24,7 @@ This repository holds the student website. The master workbook stays the single 
 | Path | What it is |
 | --- | --- |
 | `index.html`, `css/`, `js/app.js` | The website |
+| `index.html` tagline | The line under the search title (`<p class="tagline">`); change it there |
 | `js/config.js` | Settings you can change: homepage tiles, popular starting points, missed-search form link |
 | `js/search.js` | Search rules, shared by the site and the tests |
 | `data/` | The public content (exported from the master workbook; `lists.csv` holds the allowed values) |
