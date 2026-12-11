@@ -180,11 +180,14 @@
         <a class="open" href="${href}">Open the full shortcut, with ${g.routes.length} routes →</a></div></section>`;
     };
     const draw = () => {
-      box.innerHTML = `<nav class="kf-starters" aria-label="Popular shortcuts"><p class="kf-eyebrow">Popular shortcuts</p>${starters.map(t => `<a class="kf-starter" href="#/search/${enc(t.q)}">${esc(t.label)}</a>`).join('')}</nav>
-        <details class="kf-sit"><summary>Your situation <span class="opt">(optional)</span>: Budget <b>${label('budget')}</b> · Time <b>${label('time')}</b> <span class="kf-edit">Change ▾</span></summary>
-        <p class="hint">Every shortcut is picked to fit these. Experience and tools are asked once you pick a task. Your answers stay on this device.</p>` +
+      // Right under the search bar: one plain line that says what it does. Once set, it shows the answers.
+      const set = [st.c.budget != null && label('budget'), st.c.time != null && label('time')].filter(Boolean);
+      const sum = set.length ? `Fitted to you: <b>${set.join(' · ')}</b> <span class="kf-edit">Change ▾</span>` : `Fit results to your budget and time <span class="kf-edit">▾</span>`;
+      box.innerHTML = `<details class="kf-sit"><summary>${sum}</summary>
+        <p class="hint">Optional. Every shortcut is picked to fit these. Experience and tools are asked once you pick a task. Your answers stay on this device.</p>` +
         Object.entries(CTL).filter(([k]) => k !== 'skill').map(([k, c]) => `<fieldset class="q"><legend>${c.label}</legend><div class="chips">${c.opts.map(([lab, val, n]) => `<button type="button" class="chip" data-control="${k}" data-value="${val}" aria-pressed="${st.c[k] === n}">${lab}</button>`).join('')}${k === 'budget' && st.c.budget != null && !c.opts.some(o => o[2] === st.c.budget) ? `<button type="button" class="chip" data-control="budget" data-value="typed" aria-pressed="true">$${st.c.budget}</button>` : ''}</div></fieldset>`).join('') +
-        (st.c.budget != null || st.c.time != null ? '<button type="button" class="chip" data-reset="1">Clear my answers</button>' : '') + `</details>` + sample();
+        (set.length ? '<button type="button" class="chip" data-reset="1">Clear my answers</button>' : '') + `</details>` +
+        `<nav class="kf-starters" aria-label="Popular shortcuts"><p class="kf-eyebrow">Popular shortcuts</p>${starters.map(t => `<a class="kf-starter" href="#/search/${enc(t.q)}">${esc(t.label)}</a>`).join('')}</nav>` + sample();
     };
     box.addEventListener('click', e => {
       const t = e.target.closest('button'); if (!t) return;

@@ -16,15 +16,16 @@
   </header>
 
   <main id="main" tabindex="-1">
-    <section class="hero" aria-label="Search">
+    <section class="hero">
       <h1 id="page-title">What do you want to learn or do?</h1>
       <p class="tagline">What works. Where to start. How to do it.</p>
-      <form id="search-form" role="search" autocomplete="off">
-        <label for="q" class="visually-hidden">Search</label>
-        <input id="q" name="q" type="search" placeholder="Try: fix my car, learn python, build a robot" autofocus>
-        <button type="submit">Search</button>
-      </form>
     </section>
+    <!-- Outside the hero so it stays pinned to the top while a student scrolls a long answer. -->
+    <form id="search-form" role="search" autocomplete="off">
+      <label for="q" class="visually-hidden">Search</label>
+      <input id="q" name="q" type="search" placeholder="Try: fix my car, learn python, build a robot" autofocus>
+      <button type="submit">Search</button>
+    </form>
 
     <div id="view" aria-live="polite"></div>
   </main>

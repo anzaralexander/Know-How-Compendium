@@ -21,20 +21,23 @@
   const MONEY = /(?:under|less than|below|max|only|about|around|with|for|have|got)?\s*(?:\$\s?(\d+(?:\.\d\d)?)|\b(\d+)\s*(?:dollars?|bucks|usd)\b)|\b(?:under|below|less than|max|budget of|budget is|budget)\s+(\d{2,6})\b/i;
   const FILLER = new Set('determine really actually something anything thing stuff know tell kind type better easy easiest quick quickly cheap cheapest properly correctly right first own new old start started starting help please someone myself yourself professional professionally simple simply step steps tips year years month months week weeks day days hour hours minute minutes time under over just also still even very much many more less most least next last again maybe probably already always never ever every each other another same different home house today tomorrow week weekend school class teacher friend friends parent parents mom dad family thing things way ways work working idea ideas'.split(' '));
   const VSET = new Set(VOCAB);
-  const known = w => VSET.has(w) || FILLER.has(w) || w.length < 4 || /^\d+$/.test(w) || [w.replace(/ing$/, ''), w.replace(/ing$/, 'e'), w.replace(/ed$/, ''), w.replace(/ed$/, 'e'), w.replace(/er$/, '')].some(x => VSET.has(x));
+  const known = w => VSET.has(w) || FILLER.has(w) || GENERIC.has(base(w)) || w.length < 4 || /^\d+$/.test(w) || [w.replace(/ing$/, ''), w.replace(/ing$/, 'e'), w.replace(/ed$/, ''), w.replace(/ed$/, 'e'), w.replace(/er$/, '')].some(x => VSET.has(x));
   function search(q) {
     let budget = null;
     const m = (q || '').match(MONEY);
     if (m) { budget = Math.floor(+(m[1] || m[2] || m[3])); q = q.replace(m[0], ' '); }
     const r = search0(q); r.budget = budget;
     // The guide matched, but the student named something no guide mentions ("overheating"): call it the closest match, not their shortcut.
-    if (r.kind === 'guide') { const miss = r.words.filter(w => !known(w)); if (miss.length) { r.closest = true; r.missing = miss; } }
+    if (r.kind === 'guide') { const miss = r.words.filter(w => !known(w)); if (miss.length) { r.closest = true; r.missing = miss; }
+      // One matched word against topic words no guide covers ("read people"): too weak to call even a closest match. Show the honest no-guide message.
+      if (r.closest && r.score === 1 && miss.length >= 1) return { kind: 'none', words: r.words, budget, weak: r.guide.id }; }
     return r;
   }
   // Each guide's single words (with -ing/-ed stripped as well), and how many guides use each word.
   const base = w => w.length > 5 ? w.replace(/(ing|ed)$/, '') : w;
   const WORDS = new Map(GUIDES.map(g => [g, new Set(g.terms.flatMap(t => norm(t)).flatMap(w => [w, base(w)]))]));
   const VERB = new Set('change make fix build use get learn buy set open find create do run start stop replace repair install clean check keep put take give turn play write read sell pay grow cook drive phone computer device'.split(' '));
+  const GENERIC = new Set('look looked looking see seen feel felt went goes going come came gone gave took said told tried trying thought think show want wanted like liked lot lots they them their there here where which while because about into onto from with without then than'.split(' ').map(base));
   const CAREER = new Set('career careers job jobs become becom work worker salary pay major degree engineer engineering field profession apprentice apprenticeship certification certified license licensed hire hired school college program training'.split(' '));
   const DF = new Map(); WORDS.forEach(set => set.forEach(w => DF.set(w, (DF.get(w) || 0) + 1)));
   function search0(q) {
@@ -48,8 +51,10 @@
     if (!scored.length) {
       // No phrase matched. Try single topic words that only a few guides use ("how to weld" reaches "welding").
       // Shared verbs and device words ("change", "phone") never decide on their own; if no single guide wins, don't guess.
-      const hits = GUIDES.filter(g => career || g.type !== 'Field Guide').map(g => ({ g, n: wordsB.filter(w => !VERB.has(w) && WORDS.get(g).has(w) && (DF.get(w) || 0) <= 3).length })).filter(x => x.n > 0).sort((a, b) => b.n - a.n);
-      if (hits.length && (hits.length === 1 || hits[0].n > hits[1].n)) return { kind: 'guide', guide: hits[0].g, words };
+      // Only real topic words count here: filler, short words and everyday verbs ("so I looked up something") never pick a guide.
+      const topic = wordsB.filter(w => w.length >= 4 && !VERB.has(w) && !FILLER.has(w) && !GENERIC.has(w));
+      const hits = GUIDES.filter(g => career || g.type !== 'Field Guide').map(g => ({ g, n: topic.filter(w => WORDS.get(g).has(w) && (DF.get(w) || 0) <= 3).length })).filter(x => x.n > 0).sort((a, b) => b.n - a.n);
+      if (hits.length && (hits.length === 1 || hits[0].n > hits[1].n)) return { kind: 'guide', guide: hits[0].g, words, score: hits[0].n };
       if (hits.length > 1) return { kind: 'choose', options: hits.filter(x => x.n === hits[0].n).slice(0, 5).map(x => x.g), words };
       return { kind: 'none', words };
     }
@@ -61,7 +66,7 @@
     // Vague: a tie, or a single weak word that several guides share.
     const weak = scored[0].score === 1 && shared;
     if (top.length > 1 || weak) return { kind: 'choose', options: (top.length > 1 ? top : scored).slice(0, 5).map(x => x.g), words };
-    return { kind: 'guide', guide: scored[0].g, words };
+    return { kind: 'guide', guide: scored[0].g, words, score: scored[0].score };
   }
 
   // ---- Recommendation. s = { budget, time, exp, tools: null|[keys], safety: 'no'|'yes'|'unsure' }, words = search words. ----
@@ -131,7 +136,7 @@
     ['How can i make money from home', 'G-0046'], ['How can i build a computer', 'P-0007'], ['how to build a computer app', 'G-0003'], ['how to fix a computer', 'G-0054'],
     ['How to get a job', 'G-0011'], ['how do i determine when my brakes need to be replace in my car', 'G-0045'], ['investing in stock', 'G-0027'],
     ['good ways to get money for college', 'G-0052'], ['jump start', 'G-0043'], ['How can i change a tire', 'G-0066'], ['How can i start becoming an electrician', 'F-0052'],
-    ['How to make a garden', 'G-0026'], ['Money', 'choose'], ['car', 'choose'], ['learning', 'choose'], ['lern to make an app', 'P-0020'], ['chek engine lite', 'G-0044'], ['how to lern pyhton', 'G-0003'], ['how do i make a resume', 'new-resume'], ['how to use ai to study', 'G-0006'], ['how to 3d print something', 'P-0018'], ['how to add ram to my laptop', 'G-0054'], ['replace laptop hard drive', 'G-0054'], ['how to start a business', 'G-0020'], ['how to make a desktop app', 'G-0003'], ['how to start my own buisness', 'G-0020'], ['learn python', 'G-0003'], ['how do i set up my resume professionally', 'new-resume'], ['how to weld', 'G-0049'], ['tire pressure light', 'G-0069'], ['how to grow tomatoes', 'G-0026'], ['my toilet keeps running', 'G-0057'], ['make a video game', 'G-0051'], ['tire pressure light is on', 'G-0069'], ['my car is making a weird noise', 'G-0017'], ['how to build a robot', 'G-0004'], ['how to practice for a job interview', 'G-0002'], ['how to learn welding', 'G-0049'], ['how do i make a game', 'G-0051'], ['How do detectives solve impossible crimes', 'none'], ['building a generator', 'new-generator'], ['replace a light switch', 'G-0058'], ['fix cracked phone screen', 'new-phone'], ['how to build a solar oven', 'new-solar-oven'], ['How to make a birdhouse', 'new-birdhouse'], ['my outlet is not working', 'G-0058'], ['how to fix my broken iphone screen', 'new-phone']
+    ['How to make a garden', 'G-0026'], ['Money', 'choose'], ['car', 'choose'], ['learning', 'choose'], ['lern to make an app', 'P-0020'], ['chek engine lite', 'G-0044'], ['how to lern pyhton', 'G-0003'], ['how do i make a resume', 'new-resume'], ['how to use ai to study', 'G-0006'], ['how to 3d print something', 'P-0018'], ['how to add ram to my laptop', 'G-0054'], ['replace laptop hard drive', 'G-0054'], ['how to start a business', 'G-0020'], ['how to make a desktop app', 'G-0003'], ['how to start my own buisness', 'G-0020'], ['learn python', 'G-0003'], ['how do i set up my resume professionally', 'new-resume'], ['how to weld', 'G-0049'], ['tire pressure light', 'G-0069'], ['how to grow tomatoes', 'G-0026'], ['my toilet keeps running', 'G-0057'], ['make a video game', 'G-0051'], ['tire pressure light is on', 'G-0069'], ['my car is making a weird noise', 'G-0017'], ['how to build a robot', 'G-0004'], ['how to practice for a job interview', 'G-0002'], ['how to learn welding', 'G-0049'], ['how do i make a game', 'G-0051'], ['How do detectives solve impossible crimes', 'none'], ['i want to sell clothes or hats or somthing so i looked up how to get a manufacturer', 'none'], ['how to read people to see if they really want to help you', 'none'], ['how to find a manufacturer for clothes', 'none'], ['building a generator', 'new-generator'], ['replace a light switch', 'G-0058'], ['fix cracked phone screen', 'new-phone'], ['how to build a solar oven', 'new-solar-oven'], ['How to make a birdhouse', 'new-birdhouse'], ['my outlet is not working', 'G-0058'], ['how to fix my broken iphone screen', 'new-phone']
   ];
   const TESTS = [
     { g: 'G-0044', name: 'No answers: best overall', s: {}, expect: { best: 'store', status: 'check' } },
