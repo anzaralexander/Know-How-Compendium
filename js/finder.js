@@ -97,6 +97,7 @@
   const fillPrompt = t => t
     .replace('{budget}', st.c.budget == null ? 'not set' : st.c.budget === 0 ? 'free only' : st.c.budget === Infinity ? 'flexible' : '$' + st.c.budget + ' or less')
     .replace('{time}', st.c.time == null ? 'not set' : st.c.time <= 60 ? 'under 1 hour at a time' : st.c.time <= DAY_MIN ? 'about a day' : 'more than a day is fine')
+    .replace('{goal}', st.c.goal === 'learn' ? 'learn the skill' : st.c.goal === 'do' ? 'get it done' : 'not set')
     .replace('{skill}', st.c.skill == null ? 'not set' : ['never done this', 'done it before', 'confident'][st.c.skill]);
 
   // Words a beginner may not know get a tap-to-see meaning the first time they appear (never inside a link).
@@ -132,26 +133,30 @@
   // Every route is a dropdown. The best one is open at the top; the rest follow in rank order, closed.
   function routeCard(g, l, best, res, rank, used) {
     const r = l.r, c = COLORS[g.routes.indexOf(r)] || 'var(--kf-mute)';
+    const pillText = pillFor(g, l);
     const label = best ? (res.noMatch ? 'Closest option (not a match yet)' : res.partial ? 'Closest match' : 'Your shortcut') : 'Option ' + rank;
     const key = g.id + ':' + r.key, done = new Set((st.done || {})[key] || []);
     const multi = best && isMulti(r);
     const steps = r.steps.map((x, i) => { const t = gloss(linkify(x), g, used); return multi ? `<li><label><input type="checkbox" data-step="${i}"${done.has(i) ? ' checked' : ''}><span>${t}</span></label></li>` : `<li>${t}</li>`; }).join('');
     const p = r.prompt;
-    const ai = p ? `<div class="ai">${copyBox(p.label || 'AI starter prompt', fillPrompt(p.text), 'prompt', false, `${p.next && p.next.length ? `<p class="small"><b>Then try:</b></p><ul class="small">${p.next.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}<p class="small muted">${esc(D.AI_CARE)}${p.ages ? ' ' + esc(p.ages) : ''}</p>`)}</div>` : '';
+    const ai = p ? `<div class="ai"><p class="small"><b>Before you paste:</b> leave out your full name, address, school and passwords. Use [brackets] instead.</p>${copyBox(p.label || 'AI starter prompt', fillPrompt(p.text), 'prompt', false, `${p.next && p.next.length ? `<p class="small"><b>Then try:</b></p><ul class="small">${p.next.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}<p class="small muted">${esc(D.AI_CARE)}${p.ages ? ' ' + esc(p.ages) : ''}</p>`)}</div>` : '';
     const kit = r.kit && r.kit.length ? `<h4 class="mini">Ready to use</h4>${r.kit.map(([lab, text]) => copyBox(lab, text)).join('')}` : '';
     // What the student must have comes before the steps, and stands out when it is what blocks the route.
     const needNotes = l.notes.filter(([k, t]) => /^You’ll need /.test(t)).map(([k, t]) => t.replace(/^You’ll need /, ''));
     const notes = l.notes.filter(([k, t]) => !/^You’ll need /.test(t));
-    const need = [l.needs.length ? esc(l.needs.join('; ')) + '.' : '', needNotes.length ? cap(needNotes.join(' and ')) + '.' : '', r.requires ? linkify(r.requires) : ''].filter(Boolean);
+    // One "Before you start" list per route: what it needs, then the topic's own prerequisites (shown on the recommended route only).
+    const before = [needNotes.length ? cap(needNotes.join(' and ')) + '.' : '', r.requires ? linkify(r.requires) : ''].filter(Boolean).concat(best && g.before ? g.before.map(b => gloss(linkify(b), g, used)) : []);
     const more = [`<p><b>You get:</b> ${r.gets}</p>`, r.costNote && `<p><b>Cost:</b> ${r.costNote}</p>`, r.timeNote && `<p><b>Time:</b> ${r.timeNote}</p>`, `<p><b>Risk:</b> ${r.risk}.${g.safety ? ' If the answer to the safety check becomes yes, stop and follow the safety steps.' : ''}</p>`, srcList(r.src)].filter(Boolean).join('');
     return `<details class="${best ? 'best' : 'rt'}" style="--c:${c}"${best ? ` open data-sim="${res.noMatch || res.partial ? 'closest' : 'shortcut'}"` : ''}>
-      <summary><span class="kick">${label} <span class="pill p-${l.status}">${STATUS[l.status]}</span>${r.done ? '' : ' <span class="pill p-cond">First step</span>'}</span>
+      <summary><span class="kick">${label} <span class="pill p-${l.status}">${esc(pillText)}</span>${r.done ? '' : ' <span class="pill">First step only</span>'}</span>
         <span class="${best ? 'h3' : 'h5'}">${r.title}</span>
         <span class="facts"><span>${money(l.cost)}</span> <span>${timeFact(r)}</span> <span>${LEVEL[r.level]}</span>${l.needs.length ? ` <span>Needs: ${l.needs.join('; ')}</span>` : ''}</span></summary>
-      ${need.length ? `<p class="req${l.needs.length ? ' block' : ''}"><b>${l.needs.length ? 'You need this first' : 'You’ll need'}:</b> ${need.join(' ')}</p>` : ''}
+      ${l.needs.length ? `<p class="req block"><b>You need this first:</b> ${esc(l.needs.join('; '))}.</p>` : ''}
+      ${before.length ? `<div class="before"><h4>Before you start</h4><ul>${before.map(b => `<li>${b}</li>`).join('')}</ul>${best ? srcList(g.beforeSrc, 'Source') : ''}</div>` : ''}
+      ${best && g.expert && g.expert.early ? expertBox(g) : ''}
       ${multi ? `<p class="progress" data-progress="${esc(key)}">${done.size} of ${r.steps.length} done · saved on this device</p>` : ''}
       <ol class="steps${multi ? ' check' : ''}" data-key="${esc(key)}">${steps}</ol>
-      ${r.check ? `<p class="ok"><b>How you know it worked:</b> ${r.check}${r.done || !r.next ? '' : ` <br><b>Then:</b> ${r.next}`}</p>` : ''}
+      ${r.check ? `<p class="ok"><b>How you know it worked:</b> ${r.check}${r.done || !r.next ? '' : `<br><b>Still to do:</b> ${r.next}`}</p>` : ''}
       ${notes.length ? `<ul class="why">${notes.map(([k, t]) => `<li class="${k}">${t}</li>`).join('')}</ul>` : ''}
       ${ai}${kit}
       ${r.mistake ? `<p class="small"><b>Common mistake:</b> ${r.mistake}</p>` : ''}
@@ -159,6 +164,13 @@
       <details class="more"><summary>More: what you get, cost, time, risk and sources</summary>${more}</details></details>`;
   }
 
+  // Specific labels instead of a generic status: "Needs a computer", "Over your budget".
+  function pillFor(g, l) {
+    const lacks = l.r.tools.filter(k => !(st.tools || []).includes(k)).map(k => (g.items[k] || D.TOOLS[k]).label.replace(/ \(.*\)$/, ''));
+    const low = t => t.charAt(0).toLowerCase() + t.slice(1);
+    return { fits: 'Fits your answers', check: lacks.length ? 'Needs ' + lacks.map(low).join(' and ') : 'Fits your answers', cond: 'May cost more than your budget', over: 'Over your budget', blocked: 'Needs ' + (l.needs[0] || 'something you don’t have'), unsafe: 'Not safe right now' }[l.status];
+  }
+  const expertBox = g => `<section class="expert"><h4>Expert’s shortcut</h4><p>${g.expert.tip}</p>${g.expert.skip ? `<p><b>Don’t waste money on</b> ${g.expert.skip}</p>` : ''}${srcList(g.expert.src, 'Source')}</section>`;
   function shortcut(view, id, q, missedLink) {
     const g = D.GUIDES.find(x => x.id === id);
     if (!g || g.converted) { location.replace('#/e/' + enc(id)); return; }
@@ -168,15 +180,13 @@
     const used = new Set();
     let h = `<header class="ghead"><p class="idline">${g.proposedNew ? 'New guide, proposed' : esc(g.id)} · ${g.type}${g.proposedNew ? '' : ` · <a href="#/e/${enc(g.id)}">Full entry</a>`}</p><h2>${g.title}</h2><p class="sum">${g.summary}</p>
       ${g.example ? `<p class="example"><a href="${esc(g.example[1])}" target="_blank" rel="noopener">${esc(g.example[0])} →</a> <span>${esc(g.example[2] || '')}</span></p>` : ''}</header>`;
-    h += fitPanel(g);
     if (res.partial) h += `<div class="alert near"><b>Closest guide we have.</b> It doesn’t cover “${esc(found.missing.join(' '))}”, so check that it fits your problem. ${missedLink(q)}</div>`;
     if (g.safety) h += `<div class="safe" data-sim="safety"><p>Safety check: ${g.safety.q}</p><div class="chips">${[['No', 'no'], ['Yes', 'yes'], ['Not sure', 'unsure']].map(([l, v]) => `<button type="button" class="chip" data-safety="${v}" aria-pressed="${(st.safety[g.id] || null) === v}">${l}</button>`).join('')}</div></div>`;
     if (res.stop) h += `<div class="alert stop"><h3>${res.stop === 'unsure' ? 'Not sure? Treat it as a yes' : 'Stop here first'}</h3><p><b>${g.safety.stop}</b></p><p>${g.safety.why}</p>${res.best ? `<p class="small">Only the safe options are shown below.${g.safety.keepNote ? ' ' + g.safety.keepNote : ''}</p>` : ''}</div>`;
-    if (g.before && !res.stop) h += `<section class="before"><h3>Before you start</h3><ul>${g.before.map(b => `<li>${gloss(linkify(b), g, used)}</li>`).join('')}</ul>${srcList(g.beforeSrc, 'Source')}</section>`;
     if (res.best) {
       if (res.noMatch) h += `<div class="alert near"><b>Nothing fits everything you picked yet.</b> To make it work you would need: ${res.best.needs.join('; ')}. The closest option is below.</div>`;
       h += routeCard(g, res.best, true, res, 1, used);
-      if (g.expert) h += `<section class="expert"><h3>Expert’s shortcut</h3><p>${g.expert.tip}</p>${g.expert.skip ? `<p><b>Don’t waste money on</b> ${g.expert.skip}</p>` : ''}${srcList(g.expert.src, 'Source')}</section>`;
+      if (g.expert && !g.expert.early) h += expertBox(g);
       if (g.stuck) h += `<details class="fold"><summary>If you’re stuck</summary><dl class="stuck">${g.stuck.map(([a, b]) => `<dt>${a}</dt><dd>${gloss(linkify(b), g, used)}</dd>`).join('')}</dl>${srcList(g.stuckSrc)}</details>`;
       if (g.handoff) h += `<details class="fold"><summary>Ask ${g.handoff.to} for help</summary><p class="small">Copy this, fill in the brackets, then send it or show it. It saves both of you time.</p>${copyBox('Your summary', g.handoff.text, '', true)}</details>`;
       // Only worth showing once the student has answered something, or when nothing fits yet.
@@ -187,7 +197,8 @@
       if (adj.length) h += `<div class="adj"><h4>What changes if you adjust</h4><ul>${adj.join('')}</ul></div>`;
       if (res.others.length) h += '<div class="others"><h4 class="sec">Other routes, best first</h4>' + res.others.map((l, i) => routeCard(g, l, false, res, i + 2, used)).join('') + '</div>';
     }
-    view.innerHTML = `<div class="kf kf-page"><p class="crumbs"><a href="#/all/${enc(q)}">← All results for “${esc(q)}”</a></p>${h}</div>`;
+    // The fit bar sits right under the search bar and its feedback line, before anything else.
+    view.innerHTML = `<div class="kf kf-page">${fitPanel(g)}<p class="crumbs"><a href="#/all/${enc(q)}">← All results for “${esc(q)}”</a></p>${h}</div>`;
     bind(view, () => shortcut(view, id, q, missedLink));
   }
   function choose(view, q, missedLink) {
@@ -237,10 +248,10 @@
       if (!l) return '';
       const r = l.r, href = '#/s/' + enc(g.id) + '/' + enc(sampleQ);
       return `<section class="kf-sample" aria-label="Example answer"><p class="kf-eyebrow">Example: what you get when you search “${esc(sampleQ)}”</p>
-        <div class="best" style="--c:var(--kf-red)"><span class="kick">Your shortcut <span class="pill p-${l.status}">${STATUS[l.status]}</span></span>
+        <div class="best" style="--c:var(--kf-red)"><span class="kick">Your shortcut <span class="pill p-${l.status}">${esc(pillFor(g, l))}</span></span>
         <span class="h3">${r.title}</span>
         <span class="facts"><span>${money(l.cost)}</span> <span>${timeFact(r)}</span> <span>${LEVEL[r.level]}</span></span>
-        ${g.safety ? `<p class="req"><b>Safety check first:</b> ${g.safety.q}</p>` : ''}
+        ${g.safety ? `<p class="req block"><b>Safety check first:</b> ${g.safety.q}</p>` : ''}
         <ol class="steps">${r.steps.slice(0, 3).map(x => `<li>${linkify(x)}</li>`).join('')}</ol>
         ${r.check ? `<p class="ok"><b>How you know it worked:</b> ${r.check}</p>` : ''}
         <a class="open" href="${href}">Open the full shortcut, with ${g.routes.length} routes →</a></div></section>`;

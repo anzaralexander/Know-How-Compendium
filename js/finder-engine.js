@@ -214,7 +214,10 @@
     { g: 'G-0051', name: 'Game, never coded: Scratch', s: { exp: 0, tools: ['computer'] }, expect: { best: 'scratch' } },
     { g: 'G-0049', name: 'Welding unsupervised: supervised class first', s: { safety: 'yes' }, expect: { best: 'class' } },
     { g: 'G-0049', name: 'Welding, $0: school class', s: { budget: 0 }, expect: { best: 'class', status: 'fits' } },
-    { g: 'G-0002', name: 'Interview, no computer: practice with a person', s: { tools: [] }, expect: { best: 'person', status: 'fits' } }
+    { g: 'G-0002', name: 'Interview, no computer: practice with a person', s: { tools: [] }, expect: { best: 'person', status: 'fits' } },
+    { g: 'G-0002', name: 'Computer but not OK to use AI: AI mock interview ruled out', s: { tools: ['computer'] }, expect: { route: 'ai', status: 'blocked' } },
+    { g: 'G-0002', name: 'Computer and OK to use AI: AI mock interview', s: { tools: ['computer', 'aiok'] }, expect: { best: 'ai', status: 'fits' } },
+    { g: 'new-website', name: 'Not OK to use AI: AI route ruled out, Google Sites still fits', s: { tools: ['computer'] }, expect: { route: 'ai', status: 'blocked' } }
   ];
   function runSearchTest([q, want]) {
     const r = search(q);
