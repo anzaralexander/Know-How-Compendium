@@ -16,14 +16,14 @@ Cost: one Claude call a week, a few cents for 50 responses.
 
 ## Two ways to get the responses here
 
-The site's "Didn't find it?" form is on Alex's EVIT Google account. Any automatic link sends student answers outside EVIT (to GitHub and Claude), so it waits for EVIT IT's OK.
+The site's "Didn't find what you needed?" form is on Alex's personal Google account. Either route works.
 
-**Now (manual, 1 minute a month):** in the form's response sheet, **File** > **Download** > **Comma-separated values (.csv)**, and upload the file in the project thread. Claude screens it there and builds the fixes in a pull request. The raw file stays in the private project folder; only paraphrased fixes reach GitHub.
+**Manual (1 minute a month, no API key needed):** in the form's response sheet, **File** > **Download** > **Comma-separated values (.csv)**, and upload the file in the project thread. Claude screens it there and builds the fixes in a pull request. The raw file stays in the private project folder; only paraphrased fixes reach GitHub.
 
-**Later (automatic, after EVIT IT approves):**
+**Automatic (weekly):**
 1. In the form's response sheet: **Extensions** > **Apps Script**. Delete what's there, paste all of `feedback/apps-script.gs`, and save.
 2. Choose **makeKey** in the function menu and click **Run**. Approve the permissions. Copy the secret key from the log.
-3. **Deploy** > **New deployment** > gear icon > **Web app**. Execute as: **Me**. Who has access: **Anyone**. Deploy and copy the web app URL. (Many school accounts block "Anyone"; that's the IT question.)
+3. **Deploy** > **New deployment** > gear icon > **Web app**. Execute as: **Me**. Who has access: **Anyone**. Deploy and copy the web app URL.
 4. On GitHub: **Settings** > **Secrets and variables** > **Actions** > **New repository secret**. Name `FEEDBACK_URL`, value: the web app URL + `?key=` + the secret key. Also add `ANTHROPIC_API_KEY` (see `simulator/README.md`).
 5. **Actions** > **Feedback screening** > **Run workflow**. An issue appears within a few minutes.
 

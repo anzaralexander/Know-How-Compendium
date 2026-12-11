@@ -20,6 +20,10 @@ const ok = (cond, msg) => { if (!cond) { fail++; console.log('FAIL', msg); } };
   const one = L.normalize(await L.load(path.join(__dirname, 'sample_one_form.csv')));
   ok(one[0].search === 'brake pads' && /trying to do: change them myself/.test(one[0].comment) && /which pads/.test(one[0].comment), 'a single short form with extra questions is read');
 
+  const pf = L.normalize(await L.load(path.join(__dirname, 'sample_personal_form.csv')));
+  ok(pf[0].search === 'how to rotate tires' && pf[0].found === 'Missing steps or a link' && pf[0].rating === '4' && /trying to get done: rotate my tires at home/.test(pf[0].comment) && /order to move each tire/.test(pf[0].comment), 'the current site form (What happened?, rating) is read');
+  ok(!pf[1].answers.includes('No result'), 'multiple-choice answers do not count as real words in the rule check');
+
   const out = fs.mkdtempSync(path.join(os.tmpdir(), 'fb-'));
   const log = execFileSync('node', [path.join(__dirname, '..', 'screen.js'), '--src', path.join(__dirname, 'sample.csv'), '--out', out, '--all'], { env: { ...process.env, ANTHROPIC_API_KEY: '' } }).toString();
   const { kept, dropped } = JSON.parse(fs.readFileSync(path.join(out, 'screened.json'), 'utf8'));

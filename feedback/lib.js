@@ -69,15 +69,15 @@ function normalize(sheets) {
         const find = re => cols.find(c => re.test(c.q));
         const val = c => (c ? scrub(row[c.i]) : '');
         const sCol = find(/exactly did you type/i) || find(/what did you search|what (were you|are you) (searching|looking) for|your search|search words|searched for/i);
-        const fCol = find(/did you find/i), uCol = find(/most useful/i), rCol = find(/how likely|use (this|the) website again/i);
+        const fCol = find(/did you find|what happened/i), uCol = find(/most useful/i), rCol = find(/how likely|use (this|the) (web)?site ag(ai|ia)n/i);
         const search = val(sCol), found = val(fCol), useful = val(uCol), rating = val(rCol);
         // Every other answer in the group is context ("what were you trying to do", "what was missing"), labeled with its question.
         const comment = cols.filter(c => ![sCol, fCol, uCol, rCol].includes(c) && !/^(search for something|find out )/i.test(c.q))
           .map(c => { const v = scrub(row[c.i]); if (!v) return ''; const label = c.q.replace(/\s*\(.*?\)\s*/g, ' ').replace(/[?:]+\s*$/, '').trim(); return /missing or unclear/i.test(label) ? v : `${label}: ${v}`; })
           .filter(Boolean).join(' | ');
         // Unlabeled answers, used only by the rule check (labels would hide filler and insults).
-        const answers = cols.filter(c => c !== rCol && !/^(search for something|find out )/i.test(c.q)).map(val).filter(Boolean);
-        if (search) items.push({ ref: ref(name, ts, g, search), date, source: `${name} / ${g}`, kind: 'search', search, found, useful, comment, answers });
+        const answers = cols.filter(c => c !== rCol && c !== fCol && !/^(search for something|find out )/i.test(c.q)).map(val).filter(Boolean);
+        if (search) items.push({ ref: ref(name, ts, g, search), date, source: `${name} / ${g}`, kind: 'search', search, found, useful, comment, rating, answers });
         else if (comment || rating || useful) items.push({ ref: ref(name, ts, g, comment + useful), date, source: `${name} / ${g}`, kind: 'overall', search: '', found: '', useful, comment, rating, answers });
       }
     });
