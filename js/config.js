@@ -4,6 +4,10 @@ window.KNOWHOW_CONFIG = {
   // Google Forms "pre-filled link": put {q} where the search words should go.
   missedSearchFormUrl: 'https://docs.google.com/forms/d/e/1FAIpQLScs4sw__8mscV07Bnm_eZsIDebgcDgMSZOCYNiHpEN0xedPgg/viewform?usp=pp_url&entry.114128240={q}',
 
+  // Shortcut finder (js/finder.js): search shows a personalized shortcut first, and falls back to the
+  // normal results and entry pages. Set to false to turn it off without any other change.
+  finder: true,
+
   // Release label shown in the footer.
   dataVersion: 'Data: V4 draft r17',
 

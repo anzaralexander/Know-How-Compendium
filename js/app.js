@@ -31,6 +31,7 @@
     details = new Map(fd.map(d => [d.id, d]));
     index = S.buildIndex(entries, syn, fd);
     choices = S.buildChoices(ch, index);
+    if (C.finder && window.KHFinder) window.KHFinder.init(entries); // shortcut finder (js/finder.js)
     document.getElementById('data-version').textContent = C.dataVersion + ` · ${entries.length} entries`;
   }
 
@@ -85,7 +86,10 @@
       <div class="choice-list">${cs.map((c, i) => `<a class="choice" href="${choiceHref(q, i, c)}">${esc(c.label)}</a>`).join('')}</div></section>`;
   }
 
-  function results(q) {
+  function results(q, all) {
+    // The shortcut finder answers first; anything it can't answer falls through to the normal results below.
+    const to = !all && C.finder && window.KHFinder && window.KHFinder.target(q);
+    if (to) { location.replace(to); return; }
     setTitle(q);
     input.value = q;
     const r = S.search(index, q);
@@ -207,6 +211,9 @@
   function route() {
     const h = decodeURIComponent(location.hash.replace(/^#\/?/, ''));
     if (h.startsWith('search/')) results(h.slice(7));
+    else if (h.startsWith('all/')) results(h.slice(4), true);
+    else if (C.finder && window.KHFinder && h.startsWith('s/')) { const m = h.slice(2).match(/^([^/]+)\/(.*)$/); if (m) { input.value = m[2]; setTitle(m[2]); window.KHFinder.shortcut(view, m[1], m[2], missedLink); } else home(); }
+    else if (C.finder && window.KHFinder && h.startsWith('sc/')) { input.value = h.slice(3); setTitle(h.slice(3)); window.KHFinder.choose(view, h.slice(3), missedLink); }
     else if (h.startsWith('intent/')) intent(h.slice(7));
     else if (h.startsWith('pick/')) { const m = h.slice(5).match(/^(\d+)\/(.*)$/); if (m) pick(m[1], m[2]); else home(); }
     else if (h.startsWith('e/')) entry(h.slice(2));
