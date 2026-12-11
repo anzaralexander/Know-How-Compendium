@@ -5,3 +5,4 @@ simulator/runs/
 simulator/node_modules/
 simulator/package-lock.json
 links_report.md
+feedback/runs/

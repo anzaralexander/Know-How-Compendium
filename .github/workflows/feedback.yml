@@ -1,0 +1,66 @@
+# Feedback screening: reads new form responses, drops noise, and opens an issue listing vetted fixes.
+# Runs Mondays 5:30 AM Arizona time (before the simulated students) and on demand (Actions > Feedback screening > Run workflow).
+# Needs two repository secrets: FEEDBACK_URL (the private sheet link, see feedback/README.md) and ANTHROPIC_API_KEY.
+# Privacy: student text is read in memory only. Logs show counts. The issue holds Claude's paraphrases and search words, never names or emails.
+name: Feedback screening
+
+on:
+  schedule:
+    - cron: '30 12 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  screen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check setup
+        id: setup
+        env:
+          FEEDBACK_URL: ${{ secrets.FEEDBACK_URL }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -z "$FEEDBACK_URL" ] || [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "::notice::Feedback screening skipped: add the FEEDBACK_URL and ANTHROPIC_API_KEY secrets (see feedback/README.md)."
+            echo "ready=no" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=yes" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Install the Claude SDK
+        if: steps.setup.outputs.ready == 'yes'
+        working-directory: simulator
+        run: npm install --no-audit --no-fund @anthropic-ai/sdk
+      - name: Collect responses already screened (from earlier issues)
+        if: steps.setup.outputs.ready == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/${{ github.repository }}/issues?state=all&labels=feedback-screening&per_page=100" --jq '.[].body' \
+            | sed -n 's/.*<!-- refs: \(.*\) -->.*/\1/p' | tr ' ' '\n' > /tmp/seen.txt || true
+          echo "$(wc -l < /tmp/seen.txt) responses already screened"
+      - name: Screen new responses
+        if: steps.setup.outputs.ready == 'yes'
+        env:
+          FEEDBACK_URL: ${{ secrets.FEEDBACK_URL }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: node feedback/screen.js --src "$FEEDBACK_URL" --seen /tmp/seen.txt --out /tmp/fb
+      - name: Open an issue with the vetted fixes
+        if: steps.setup.outputs.ready == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -s /tmp/fb/refs.txt ] || { echo "No new responses."; exit 0; }
+          n=$(node -e "console.log(require('/tmp/fb/fixes.json').length)")
+          { head -c 60000 /tmp/fb/report.md; echo; echo "Next step: Claude builds these fixes in a pull request; the tests and simulated students run on it, and nothing goes live until Alex merges."; echo; echo "<!-- refs: $(tr '\n' ' ' < /tmp/fb/refs.txt) -->"; } > /tmp/fb/body.md
+          gh label create feedback-screening --color 0E8A16 --description "Weekly screened student feedback" 2>/dev/null || true
+          url=$(gh issue create --title "Feedback: $n proposed fix(es), $(date +%Y-%m-%d)" --label feedback-screening --body-file /tmp/fb/body.md)
+          echo "Opened $url" >> "$GITHUB_STEP_SUMMARY"
+          [ "$n" = "0" ] && gh issue close "$url" --comment "No fixes this week; kept so these responses are not screened twice." || true

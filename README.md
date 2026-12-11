@@ -32,6 +32,7 @@ This repository holds the student website. The master workbook stays the single 
 | `tests/search_tests.csv` | Search test set: each query with the entry IDs that are a full answer, a partial answer, or must not appear in the top 3 |
 | `tests/run.js`, `tests/validate.js` | Search tests and data checks; run automatically on every change |
 | `simulator/` | Simulated students: AI testers that use the site and grade it (see `simulator/README.md`) |
+| `feedback/` | Feedback screening: turns form responses into vetted fixes (see `feedback/README.md`) |
 | `tools/check_links.js` | Link checker used by the weekly link check |
 | `vendor/minisearch.js` | Search library (MiniSearch 7.2.0, MIT license) |
 
@@ -41,6 +42,7 @@ This repository holds the student website. The master workbook stays the single 
 | --- | --- | --- | --- |
 | Data check and search tests | Every pull request and every change to main | Green check or red X on the pull request / Actions tab | Nothing |
 | Link check | Mondays, 5 AM Arizona time | An issue called "Broken links" (closes itself when all links work) | Nothing |
+| Feedback screening | Mondays 5:30 AM Arizona time, or on demand | An issue called "Feedback: N proposed fixes" | `FEEDBACK_URL` and `ANTHROPIC_API_KEY` secrets (see `feedback/README.md`) |
 | Simulated students | Mondays 6 AM, pull requests that change content or search, or on demand | Actions > Simulated students; a comment on the pull request | `ANTHROPIC_API_KEY` secret (see `simulator/README.md`) |
 
 ## Status
