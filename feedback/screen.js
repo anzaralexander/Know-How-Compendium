@@ -30,7 +30,7 @@ function words(s) { return (s.match(/[a-z]{3,}/gi) || []).filter(w => /[aeiouy]/
 // Words that carry no fixable point on their own ("this site sucks lol").
 const EMPTY = /\b(this|that|the|site|website|page|thing|it'?s?|is|was|so|really|very|just|lol|lmao|you|your|are|and|all|totally|kinda)\b/gi;
 function ruleCheck(it) {
-  const parts = [it.search, it.comment, it.useful].filter(s => !blank(s));
+  const parts = (it.answers || [it.search, it.comment, it.useful]).filter(s => !blank(s) && !/^(yes|no|somewhat)$/i.test(s));
   if (!parts.length && !it.rating) return 'empty';
   const text = parts.join(' ');
   if (/(.)\1{4,}/.test(text) || /asdf|qwer|zxcv|hjkl|jkjk/i.test(text) || (text.length > 3 && words(text).length === 0)) return 'random input';

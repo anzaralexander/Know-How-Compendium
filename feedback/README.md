@@ -14,25 +14,20 @@ Status: **proposed** (11 Dec 2026). Nothing here changes the site; fixes go live
 
 Cost: one Claude call a week, a few cents for 50 responses.
 
-## One-time setup (Alex, about 10 minutes)
+## Two ways to get the responses here
 
-**A. Put both forms' responses in one spreadsheet.**
-1. Open the student test form's response spreadsheet (the one with "Form Responses 1").
-2. Open the "Didn't find it?" form in Google Forms > **Responses** > **Link to Sheets** > **Select existing spreadsheet** > pick that same spreadsheet. It adds a second tab.
+The site's "Didn't find it?" form is on Alex's EVIT Google account. Any automatic link sends student answers outside EVIT (to GitHub and Claude), so it waits for EVIT IT's OK.
 
-**B. Add the private link.**
-1. In that spreadsheet: **Extensions** > **Apps Script**. Delete what's there, paste all of `feedback/apps-script.gs`, and click **Save**.
-2. In the function menu at the top, choose **makeKey** and click **Run**. Approve the permissions (it's your own script). Copy the secret key from the log at the bottom.
-3. Click **Deploy** > **New deployment** > gear icon > **Web app**. Execute as: **Me**. Who has access: **Anyone**. Click **Deploy** and copy the web app URL.
-   "Anyone" is needed so GitHub can reach it; without the secret key the link returns only "not allowed".
-4. Your private link is the web app URL plus `?key=` plus the secret key.
+**Now (manual, 1 minute a month):** in the form's response sheet, **File** > **Download** > **Comma-separated values (.csv)**, and upload the file in the project thread. Claude screens it there and builds the fixes in a pull request. The raw file stays in the private project folder; only paraphrased fixes reach GitHub.
 
-**C. Give it to GitHub.**
-1. On GitHub: this repository > **Settings** > **Secrets and variables** > **Actions** > **New repository secret**. Name: `FEEDBACK_URL`. Secret: the private link from B4.
-2. The same `ANTHROPIC_API_KEY` secret the simulated students use is needed (see `simulator/README.md`).
-3. Test it: **Actions** > **Feedback screening** > **Run workflow**. An issue appears within a few minutes.
+**Later (automatic, after EVIT IT approves):**
+1. In the form's response sheet: **Extensions** > **Apps Script**. Delete what's there, paste all of `feedback/apps-script.gs`, and save.
+2. Choose **makeKey** in the function menu and click **Run**. Approve the permissions. Copy the secret key from the log.
+3. **Deploy** > **New deployment** > gear icon > **Web app**. Execute as: **Me**. Who has access: **Anyone**. Deploy and copy the web app URL. (Many school accounts block "Anyone"; that's the IT question.)
+4. On GitHub: **Settings** > **Secrets and variables** > **Actions** > **New repository secret**. Name `FEEDBACK_URL`, value: the web app URL + `?key=` + the secret key. Also add `ANTHROPIC_API_KEY` (see `simulator/README.md`).
+5. **Actions** > **Feedback screening** > **Run workflow**. An issue appears within a few minutes.
 
-Never paste the private link or the key in chat, email or files.
+The pipeline reads one form or several. Short optional questions such as "What were you trying to do?" and "What was wrong or missing?" are picked up automatically. Keep email collection off.
 
 ## Run it on a computer
 

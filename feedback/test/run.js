@@ -17,6 +17,9 @@ const ok = (cond, msg) => { if (!cond) { fail++; console.log('FAIL', msg); } };
   ok(!/jo\.doe@example\.com|480-555-0199|@jodoe/.test(all), 'emails, phone numbers and handles are removed from text');
   ok(items[0].search === 'how to change brake pads' && /which pads/.test(items[0].comment), 'search and comment columns are found');
 
+  const one = L.normalize(await L.load(path.join(__dirname, 'sample_one_form.csv')));
+  ok(one[0].search === 'brake pads' && /trying to do: change them myself/.test(one[0].comment) && /which pads/.test(one[0].comment), 'a single short form with extra questions is read');
+
   const out = fs.mkdtempSync(path.join(os.tmpdir(), 'fb-'));
   const log = execFileSync('node', [path.join(__dirname, '..', 'screen.js'), '--src', path.join(__dirname, 'sample.csv'), '--out', out, '--all'], { env: { ...process.env, ANTHROPIC_API_KEY: '' } }).toString();
   const { kept, dropped } = JSON.parse(fs.readFileSync(path.join(out, 'screened.json'), 'utf8'));
