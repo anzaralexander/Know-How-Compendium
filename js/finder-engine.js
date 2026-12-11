@@ -104,6 +104,9 @@
       }
       let score = r.priority;
       if (words && r.terms && r.terms.some(t => phraseIn(words, t))) score -= 3.5; // the student's own words point at this route
+      // Do it vs Learn it: a route made for the other goal drops down the list, with a note saying why.
+      if (s.goal && r.goal && r.goal !== 'both' && r.goal !== s.goal) { score += 3; notes.push(['warn', s.goal === 'learn' ? 'Gets it done, but you won’t learn much of the skill this way' : 'Teaches the skill, but takes longer than just getting it done']); }
+      else if (s.goal && r.goal === s.goal) { score -= 1.2; notes.push(['ok', s.goal === 'learn' ? 'Made for learning the skill' : 'The quickest way to get it done']); }
       if (s.time != null && s.time !== Infinity && r.time && r.time[0] > s.time) { score += 1.5; notes.push(['warn', 'Takes longer than the time you picked']); }
       if (s.exp != null && r.level > s.exp) { score += 1.5; notes.push(['warn', 'Needs more experience than you picked (you can learn it)']); }
       if (status === 'cond') score += 1;
@@ -118,12 +121,12 @@
   }
 
   // ---- "What changes if you adjust": try each other control value and each missing tool. ----
-  const OPTS = { budget: [['Free', 0], ['Under $25', 25], ['Under $100', 100], ['Any budget', Infinity]], time: [['Under 1 hr', 60], ['A day', DAY], ['Longer', Infinity]], exp: [['No skill', 0], ['Some skill', 1], ['Experienced', 2]] };
+  const OPTS = { budget: [['Free', 0], ['Under $25', 25], ['Under $100', 100], ['Any budget', Infinity]], time: [['Under 1 hr', 60], ['A day', DAY], ['Longer', Infinity]], exp: [['No skill', 0], ['Some skill', 1], ['Experienced', 2]], goal: [['If you want to learn the skill', 'learn'], ['If you just want it done', 'do']] };
   function adjustments(g, s, words) {
     const base = recommend(g, s, words); if (!base.best) return [];
     const out = [], seen = new Set([base.best.r.key + base.best.status]);
-    const add = (label, alt) => { const b = alt.best; if (!b || b.rank >= 4) return; const k = b.r.key + b.status; if (seen.has(k)) return; seen.add(k); out.push({ label, route: b.r, status: b.status }); };
-    for (const [k, opts] of Object.entries(OPTS)) for (const [lab, v] of opts) if (v !== s[k]) add(lab, recommend(g, Object.assign({}, s, { [k]: v }), words));
+    const add = (label, alt) => { const b = alt.best; if (!b || b.rank >= 4 || b.r.key === base.best.r.key) return; const k = b.r.key + b.status; if (seen.has(k)) return; seen.add(k); out.push({ label, route: b.r, status: b.status }); };
+    for (const [k, opts] of Object.entries(OPTS)) { if (k === 'goal' && !g.routes.some(r => r.goal)) continue; for (const [lab, v] of opts) if (v !== s[k]) add(lab, recommend(g, Object.assign({}, s, { [k]: v }), words)); }
     const allTools = [...new Set(g.routes.flatMap(r => r.tools))];
     for (const t of allTools) if (!s.tools || !s.tools.includes(t)) add('If you had ' + (g.items[t] || TOOLS[t]).need, recommend(g, Object.assign({}, s, { tools: (s.tools || []).concat(t) }), words));
     return out.slice(0, 3);
@@ -139,6 +142,11 @@
     ['How to make a garden', 'G-0026'], ['Money', 'choose'], ['car', 'choose'], ['learning', 'choose'], ['lern to make an app', 'P-0020'], ['chek engine lite', 'G-0044'], ['how to lern pyhton', 'G-0003'], ['how do i make a resume', 'new-resume'], ['how to use ai to study', 'G-0006'], ['how to 3d print something', 'P-0018'], ['how to add ram to my laptop', 'G-0054'], ['replace laptop hard drive', 'G-0054'], ['how to start a business', 'G-0020'], ['how to make a desktop app', 'G-0003'], ['how to start my own buisness', 'G-0020'], ['learn python', 'G-0003'], ['how do i set up my resume professionally', 'new-resume'], ['how to weld', 'G-0049'], ['tire pressure light', 'G-0069'], ['how to grow tomatoes', 'G-0026'], ['my toilet keeps running', 'G-0057'], ['make a video game', 'G-0051'], ['tire pressure light is on', 'G-0069'], ['my car is making a weird noise', 'G-0017'], ['how to build a robot', 'G-0004'], ['how to practice for a job interview', 'G-0002'], ['how to learn welding', 'G-0049'], ['how do i make a game', 'G-0051'], ['How do detectives solve impossible crimes', 'none'], ['i want to sell clothes or hats or somthing so i looked up how to get a manufacturer', 'none'], ['how to read people to see if they really want to help you', 'none'], ['how to find a manufacturer for clothes', 'none'], ['building a generator', 'new-generator'], ['replace a light switch', 'G-0058'], ['fix cracked phone screen', 'new-phone'], ['how to build a solar oven', 'new-solar-oven'], ['How to make a birdhouse', 'new-birdhouse'], ['my outlet is not working', 'G-0058'], ['how to fix my broken iphone screen', 'new-phone'], ['build a website', 'new-website'], ['how do i make my own website', 'new-website'], ['register a domain name', 'G-0021']
   ];
   const TESTS = [
+    { g: 'new-website', name: 'Do it: Google Sites first', s: { goal: 'do' }, expect: { best: 'sites' } },
+    { g: 'new-website', name: 'Learn it: freeCodeCamp first, Google Sites last', s: { goal: 'learn' }, expect: { best: 'learn' } },
+    { g: 'new-website', name: 'No goal picked: Google Sites first, as before', s: {}, expect: { best: 'sites' } },
+    { g: 'G-0004', name: '"how to build a robot", no answers: free simulator first, not the $110 kit', q: 'how to build a robot', s: {}, expect: { best: 'sim' } },
+    { g: 'G-0004', name: 'Do it, owns a kit: build with the kit', s: { goal: 'do', tools: ['kit', 'computer'] }, expect: { best: 'kit' } },
     { g: 'G-0044', name: 'No answers: best overall', s: {}, expect: { best: 'store', status: 'check' } },
     { g: 'G-0044', name: '$0, taps None of these: free scan still offered', s: { budget: 0, tools: [] }, expect: { best: 'store', status: 'check' } },
     { g: 'G-0044', name: '$0, owns a reader', s: { budget: 0, tools: ['obd'] }, expect: { best: 'reader', status: 'fits' } },

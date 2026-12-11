@@ -672,7 +672,7 @@
           mistake: 'Combining the sensor and output before each one works on its own.',
           tradeoff: 'Free and safe, but a simulation doesn’t prove real hardware will work.',
           src: [['Wokwi', 'https://wokwi.com/'], ['Wokwi: HC-SR04 sensor', 'https://docs.wokwi.com/parts/wokwi-hc-sr04']] },
-        { key: 'kit', done: true, check: 'Your real circuit works the same way the simulation did.', title: 'Build it with an Arduino Starter Kit', gets: 'Real circuits, motors and sensors you can hold', priority: 2, terms: ['buy', 'kit', 'real', 'build'],
+        { key: 'kit', done: true, check: 'Your real circuit works the same way the simulation did.', title: 'Build it with an Arduino Starter Kit', gets: 'Real circuits, motors and sensors you can hold', priority: 2, terms: ['buy', 'kit', 'real', 'real parts', 'starter kit'],
           cost: [0, 0], costNote: 'The official Arduino Starter Kit is $110 with an Uno board, parts and a book of 15 projects (Arduino store, Dec 2026).', time: [DAY, 4 * WEEK], timeNote: 'One project takes an hour or two. All 15 take a few weeks.', level: 1, tools: ['kit', 'computer'], risk: 'Caution',
           steps: ['Start with project 1 in the kit’s book, even if it looks easy.', 'Rebuild the circuit you tested in Wokwi.', 'Power everything from USB or the kit’s batteries, never from a wall outlet.', 'Ask your instructor about a school robotics team for bigger builds.'],
           tradeoff: 'Real hands-on skills, but it costs money and debugging real wiring takes patience.',
@@ -744,6 +744,98 @@
 
   ];
 
+  // ---- Pilot (PROPOSED, Dec 2026): richer shortcuts on five topics. Merged onto the guides above. ----
+  // Topic level: before (prerequisites, always visible), example (finished example), expert (insider tip + what not to waste money on),
+  // stuck (if this, then that), handoff (copyable summary for an expert), glossary (terms defined where they first appear).
+  // Route level: goal ('do' | 'learn' | 'both'), active (minutes of real work, when it differs from elapsed time), prompt (AI starter prompt), kit (ready-made text to copy).
+  const AI_CARE = 'Leave out your full name, address, school and passwords. AI can sound sure and still be wrong, and it can invent sources, so check anything important on an official page.';
+  const PILOT = {
+    'new-website': {
+      before: ['Decide what the site is for and list its 3–5 pages, for example Home, Projects and Contact.', 'Collect your text and photos first. Use only photos you took or have permission to use.', 'You don’t need to buy a domain name to start. Both main routes give you a free web address.'],
+      example: ['See a finished example: this site', 'https://github.com/anzaralexander/Know-How-Compendium', 'Plain HTML and CSS, hosted free on GitHub Pages. Open the code to see how it’s built.'],
+      expert: { tip: 'Write the words before you touch the design. A plain site with clear, real content beats a fancy template full of placeholder text.', skip: 'a domain name or a paid website plan before the site has real content. You can add a custom domain to a GitHub Pages site later.', src: [['GitHub Docs: custom domains', 'https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/about-custom-domains-and-github-pages']] },
+      stuck: [
+        ['GitHub Pages shows a 404 page', 'Name the home page index.html, all lowercase, and put it at the top level of the repository. Index.html with a capital I won’t work.'],
+        ['Your Google Sites link works for you but not for friends', 'You may be signed in with a school account that only lets people at your school see it. Publish from a personal Google account instead.'],
+        ['The AI’s code broke something', 'Go back to the last version that worked, paste the exact error, and ask the AI to explain the cause before it changes any code.']],
+      stuckSrc: [['GitHub Docs: fixing 404 errors', 'https://docs.github.com/en/pages/getting-started-with-github-pages/troubleshooting-404-errors-for-github-pages-sites']],
+      handoff: { to: 'a teacher or friend', text: 'Could you look at my website? [link]\nIt’s for: [what the site is for]\nPlease check:\n1. Is it clear what the site is for within 5 seconds?\n2. Does it work on your phone?\n3. Is there anything on it I shouldn’t have made public?' },
+      glossary: { 'repository': 'a project folder on GitHub that holds your site’s files', 'HTML': 'the language that gives a web page its text and structure', 'CSS': 'the language that sets colors, fonts and layout', 'domain name': 'a web address you rent, like yourname.com' },
+      routes: {
+        sites: { goal: 'do' },
+        ai: { goal: 'both', time: [DAY, 2 * WEEK], active: [120, 480], timeNote: 'About 2–8 hours of work, usually spread over a few days (planning estimate).',
+          prompt: { text: 'You are helping me build my first website. It is for: [who it is for and what it should do]. Pages: [list 3–5 pages].\nMy situation: budget {budget}, time {time}, experience {skill}.\nI want plain HTML and CSS files I can host free on GitHub Pages, with no build tools.\nBefore you write any code, ask me up to 5 questions about what I need. Then:\n1. Propose a simple plan and the list of files.\n2. Build one page at a time.\n3. Explain what each part does in plain words.\n4. Tell me how to check each stage works on my phone.\nUse [placeholders] for anything about me you don’t know. Don’t invent facts. Tell me what I should double-check myself.',
+            next: ['This part looks wrong on my phone: [describe it]. Explain why before you change the code.', 'Explain this file line by line as if I have never seen HTML: [paste the file].'] } },
+        learn: { goal: 'learn', active: [1200, 3000], timeNote: 'Roughly 20–50 hours of lessons, a few hours a week (planning estimate).' }
+      } },
+    'G-0044': {
+      before: ['Know your car’s year, make and model. They’re on your registration and insurance card.', 'Free code scans and readers work on cars from 1996 or newer. Older cars need a shop.'],
+      beforeSrc: [['California Air Resources Board: OBD II fact sheet', 'https://ww2.arb.ca.gov/resources/fact-sheets/board-diagnostic-ii-obd-ii-systems-fact-sheet']],
+      expert: { tip: 'Check the gas cap first. A loose or faulty fuel cap can turn the light on. Screw it on tightly, and if the light stays on, still get the code read.', skip: 'an expensive scanner before you’ve tried the free store scan, or any part based only on the code.', src: [['AAA: check engine light', 'https://www.aaa.com/autorepair/articles/check-engine-light']] },
+      stuck: [
+        ['The reader won’t connect', 'Turn the key to ON with the engine off, and push the plug firmly into the port under the dashboard near the steering column.'],
+        ['The light went off by itself', 'Have the code read anyway. The car often keeps a record of the fault, and knowing it now can save a bigger repair later.'],
+        ['The shop’s quote seems high', 'Ask which test confirmed the fault, then get a second written estimate before you approve any work.']],
+      handoff: { to: 'a mechanic', text: 'Car: [year, make, model], about [mileage] miles\nCheck engine light: [steady or flashing], since [date]\nCode(s): [for example P0420, or “not read yet”]\nWhat I notice: [noises, smells, shaking, how it drives]\nAlready done: [for example tightened the gas cap, free scan at a parts store]\nPlease call me with the diagnosis and a written estimate before doing any work.' },
+      glossary: { 'OBD-II': 'the standard plug and code system in cars from 1996 on', 'trouble code': 'a letter and four numbers, like P0420, that names the system that reported a problem' },
+      routes: {} },
+    'new-resume': {
+      before: ['A list of what you’ve done: your school and EVIT program, certifications, clubs, sports, volunteering, jobs and projects.', 'A professional-looking email address, such as firstname.lastname@gmail.com.', 'Ask one or two adults, such as a teacher, coach or supervisor, if they’ll be a reference before you list them.'],
+      example: ['See finished examples: two first-year resumes built from high school experience', 'https://career.arizona.edu/resources/early-career-resume-examples-includes-high-school-experience/', 'From the University of Arizona career center, as Word templates.'],
+      expert: { tip: 'Start each line with what you did, then add a result or a number. “Trained 3 new volunteers” beats “Responsible for training.”', skip: 'a paid resume builder. Some charge you to download the resume you made. The free templates in Google Docs or Word work fine.' },
+      stuck: [
+        ['You don’t have enough to put on it', 'Class projects, skills from your program, volunteering and family responsibilities like caring for siblings all count. Write what you did and what it shows.'],
+        ['It runs over one page', 'Merge similar lines, cut anything from before high school, and keep only what fits this job.'],
+        ['You’re not hearing back', 'Change the top third of the resume for each job, using the posting’s own words where they’re true, and follow up after a week.']],
+      handoff: { to: 'a teacher or counselor', text: 'Here’s my resume for [job title] at [employer]. Posting: [link]\nCould you tell me:\n1. The weakest line\n2. Anything missing for this job\n3. Any typos\nI need to send it by [date]. Thank you!' },
+      routes: {
+        template: { kit: [['Copy a one-page outline', '[Your name]\n[City, State] · [phone] · [email]\n\nEDUCATION\n[High school], expected graduation [month year]\n[EVIT program], [campus], [years]\n\nCERTIFICATIONS\n[for example OSHA 10, CPR, industry certification], [year]\n\nSKILLS\n[3–6 skills from your program or experience]\n\nEXPERIENCE\n[Job, volunteer role or project], [where], [dates]\n- [What you did], [result or number]\n- [What you did], [result or number]'],
+            ['Ask someone to be a reference', 'Hi [name], I’m applying for [job] at [employer]. Would you be willing to be a reference for me? I’d list your name, title and [phone or email]. I can send you my resume and the job posting.']],
+          prompt: { label: 'Optional: get AI feedback, not a rewrite', text: 'Here is my resume with my name and contact details removed: [paste]. I’m applying for [job title]. Posting: [paste the key requirements].\nMy experience level: {skill}.\nDo not rewrite it and do not add anything I didn’t do.\nFirst, ask me 3 questions about experiences I may have left out.\nThen point out the 3 weakest lines and explain why, and list any spelling or grammar mistakes.',
+            next: ['Which words from the posting fit my real experience? Show me where each one could go.'],
+            ages: 'ChatGPT is for 13 and up, and users under 18 need a parent’s permission. Claude requires users to be 18 or older.' } }
+      } },
+    'G-0046': {
+      before: ['For a job: your Social Security number and identity documents for the hiring form (Form I-9). Under 18 without photo ID? A parent or guardian can confirm who you are on the form, unless the employer uses E-Verify.', 'A safe way to get paid, such as a bank account in your name or a parent’s.'],
+      beforeSrc: [['USCIS: Form I-9 for minors', 'https://uscis.gov/i-9-central/complete-correct-form-i-9/minors']],
+      expert: { tip: 'Apply in person when it’s quiet, such as mid-afternoon on a weekday, and ask for the hiring manager. A face and a good first impression stand out from a stack of online applications.', skip: '“starter kits”, training or business opportunities you have to pay for before you can earn. Honest employers never ask you to pay to get a job.', src: [['FTC: job scams', 'https://consumer.ftc.gov/articles/job-scams']] },
+      stuck: [
+        ['No reply a week after applying', 'Call or stop by, say your name, and ask whether they’ve looked at your application and when they usually hire.'],
+        ['You’re under 14 or can’t get to a job', 'Start with the neighborhood service route on your own street.'],
+        ['A customer won’t pay', 'Agree on the price before you start, get paid when the job is done, and bring a parent into the conversation. Do small jobs first with new customers.']],
+      routes: {
+        job: { active: [90, 180], timeNote: 'About 30 minutes per application. Hearing back often takes 1–4 weeks (planning estimate).',
+          kit: [['Follow-up call or visit', 'Hi, my name is [name]. I applied for the [job] position on [date]. I wanted to check whether you’ve had a chance to look at my application, and when you usually hire. I can work [days and times].']] },
+        service: { kit: [['What to say to a neighbor', 'Hi, I’m [first name] and I live on [street]. This month I’m doing [yard work / pet sitting / tutoring] for $[price] per [job or hour]. Would that help you? You’re welcome to check with my parent first: [parent’s number].']] },
+        sell: { active: [300, 900], timeNote: 'About 5–15 hours of work over a few weeks (planning estimate).' }
+      } },
+    'G-0004': {
+      before: ['A computer with a web browser. Wokwi runs in the browser, so a school computer works.', 'No account needed to start. Wokwi saves projects in your browser; sign in to open them on another device.'],
+      beforeSrc: [['Wokwi FAQ', 'https://docs.wokwi.com/faq']],
+      example: ['See a finished example: a distance sensor that lights an LED', 'https://wokwi.com/projects/290056311044833800', 'From Wokwi’s own HC-SR04 examples. Press play, then drag the obstacle.'],
+      expert: { tip: 'Print what the sensor sees. Add Serial.println(distance) and watch the numbers in the Serial Monitor before you write any if-statements. Most beginner bugs show up right there.', skip: 'a big robot kit before you finish the simulation. By then you’ll know which parts you actually need.' },
+      stuck: [
+        ['The distance reads 0 or never changes', 'Check that the TRIG and ECHO pin numbers in your code match the pins you wired.'],
+        ['Upload fails on a real board', 'Pick your board and port in the Arduino IDE board selector, or under Tools > Port.'],
+        ['It worked in Wokwi but not on the real board', 'Test one part at a time on the real board, starting with the Blink example.']],
+      stuckSrc: [['Wokwi: HC-SR04 pins', 'https://docs.wokwi.com/parts/wokwi-hc-sr04'], ['Arduino Help Center: no upload port', 'https://support.arduino.cc/hc/en-us/articles/360020831120-Failed-uploading-no-upload-port-provided']],
+      handoff: { to: 'your instructor', text: 'My project: [Wokwi link]\nIt should: [what you expect]\nInstead it: [what happens]\nI already tried: [what you changed]\nCould you help me find what to check next?' },
+      glossary: { 'Serial Monitor': 'a window that shows messages your code prints while it runs', 'Arduino': 'a small programmable board that reads sensors and controls lights and motors' },
+      routes: {
+        sim: { goal: 'both',
+          prompt: { label: 'Stuck? Ask AI to explain, not rewrite', text: 'I’m learning Arduino in the Wokwi simulator. My experience: {skill}. Here is my code: [paste].\nIt should [what you expect], but [what happens].\nBefore suggesting a fix, ask me which pins I connected each part to.\nThen explain the problem in plain words and point to the line.\nDon’t rewrite the whole program. Show the smallest change and tell me how to test it.',
+            next: ['Explain what each line of this code does, as if I’m new to programming: [paste].'],
+            ages: 'ChatGPT is for 13 and up, and users under 18 need a parent’s permission. Claude requires users to be 18 or older.' } },
+        kit: { goal: 'do', active: [60, 120], timeNote: 'One project takes an hour or two. All 15 take a few weeks.' }
+      } }
+  };
+  for (const g of GUIDES) {
+    const p = PILOT[g.id]; if (!p) continue;
+    const { routes, ...topic } = p;
+    Object.assign(g, topic, { pilot: true });
+    for (const r of g.routes) if (routes[r.key]) Object.assign(r, routes[r.key]);
+  }
+
   // Names that become links wherever a step mentions them (verified URLs, mostly the guides' own sources).
   const LINKS = {
       "Google Sites": "https://sites.google.com/",
@@ -798,6 +890,6 @@
       "IBEW": "https://ibew.org/"
   };
 
-  root.KHDATA = { TOOLS, GUIDES, LINKS, DAY, WEEK, MONTH, YEAR };
+  root.KHDATA = { TOOLS, GUIDES, LINKS, AI_CARE, DAY, WEEK, MONTH, YEAR };
   if (typeof module !== 'undefined') module.exports = root.KHDATA;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
