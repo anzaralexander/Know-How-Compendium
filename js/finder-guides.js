@@ -718,6 +718,57 @@
 
   ];
 
-  root.KHDATA = { TOOLS, GUIDES, DAY, WEEK, MONTH, YEAR };
+  // Names that become links wherever a step mentions them (verified URLs, mostly the guides' own sources).
+  const LINKS = {
+      "Tinkercad Circuits": "https://www.tinkercad.com/circuits",
+      "Tinkercad": "https://www.tinkercad.com/",
+      "MIT App Inventor": "https://appinventor.mit.edu/get-started",
+      "App Inventor": "https://appinventor.mit.edu/get-started",
+      "Hello Codi tutorial": "https://appinventor.mit.edu/explore/ai2/tutorials",
+      "Android Basics with Compose": "https://developer.android.com/courses/android-basics-compose/course",
+      "Android Studio": "https://developer.android.com/studio",
+      "Indeed": "https://www.indeed.com/",
+      "StudentAid.gov": "https://studentaid.gov/",
+      "FAFSA": "https://studentaid.gov/",
+      "Apprenticeship.gov": "https://www.apprenticeship.gov/apprenticeship-job-finder",
+      "Apprenticeship Job Finder": "https://www.apprenticeship.gov/apprenticeship-job-finder",
+      "Investor.gov": "https://www.investor.gov/introduction-investing",
+      "PCPartPicker": "https://pcpartpicker.com/",
+      "Wokwi": "https://wokwi.com/",
+      "HC-SR04": "https://docs.wokwi.com/parts/wokwi-hc-sr04",
+      "Arduino Blink example": "https://wokwi.com/",
+      "Scratch": "https://scratch.mit.edu/",
+        "Godot": "https://docs.godotengine.org/en/stable/getting_started/first_2d_game/index.html",
+      "CarCareKiosk": "https://www.carcarekiosk.com/",
+      "Printables": "https://www.printables.com/",
+      "MakerWorld": "https://makerworld.com/",
+      "NotebookLM": "https://notebooklm.google.com/",
+      "ChatGPT": "https://chatgpt.com/",
+      "SCORE": "https://www.score.org/",
+      "SBA guide": "https://www.sba.gov/business-guide",
+      "SBA": "https://www.sba.gov/business-guide",
+      "Arizona Corporation Commission": "https://azcc.gov/",
+      "CS50P week 0": "https://cs50.harvard.edu/python/weeks/0/",
+      "CS50P": "https://cs50.harvard.edu/python/weeks/0/",
+      "Automate the Boring Stuff with Python": "https://automatetheboringstuff.com/",
+      "Automate the Boring Stuff": "https://automatetheboringstuff.com/",
+      "Science Buddies": "https://www.sciencebuddies.org/science-fair-projects/project-ideas/Elec_p078/electricity-electronics/electric-generators-do-more-coils-generate-more-electricity",
+      "iFixit": "https://www.ifixit.com/",
+      "Discount Tire": "https://www.discounttire.com/services/tire-pressure-check",
+      "Miller’s MIG welding basics": "https://www.millerwelds.com/en-us/resources/knowledge-hub/mig-welding/how-to/understanding-the-basics-of-mig-welding-for-mild-steel",
+      "OSHA’s welding hazards page": "https://www.osha.gov/welding-cutting-brazing/hazards-solutions",
+      "TRUST": "https://www.faa.gov/go/uastrust/",
+      "Remote ID": "https://www.faa.gov/uas/getting_started/remote_id",
+      "ArduPilot": "https://ardupilot.org/copter/docs/common-simulation.html",
+      "AAA’s code guide": "https://www.aaa.com/autorepair/codetranslator",
+      "Maricopa County planting calendar": "https://extension.arizona.edu/pubs/vegetable-planting-calendar-maricopa-county",
+      "University of Arizona’s steps": "https://extension.arizona.edu/publication/ten-steps-successful-vegetable-garden",
+      "Bambu Lab A1 mini": "https://www.bestbuy.com/product/bambu-lab-a1-mini-3d-printer-silver/6609658",
+      "Google Docs": "https://docs.google.com/",
+      "Replit": "https://replit.com/products/agent",
+      "IBEW": "https://ibew.org/"
+  };
+
+  root.KHDATA = { TOOLS, GUIDES, LINKS, DAY, WEEK, MONTH, YEAR };
   if (typeof module !== 'undefined') module.exports = root.KHDATA;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -76,7 +76,8 @@
       for (const t of r.tools) {
         const it = g.items[t] || TOOLS[t];
         if (it.access) { unknown.push(it.need); continue; } // situation, not a tool: shown as a need, never ruled out by "None of these"
-        if (!have) { unknown.push(it.need); continue; }
+        // Tools not answered yet: a buyable item still counts in the cost, so a kit never shows as Free.
+        if (!have) { if (it.buy) { if (cost) { cost[0] += it.buy[0]; cost[1] += it.buy[1]; } notes.push(['ok', 'Includes buying ' + it.buyNote + ' ($' + it.buy[0] + (it.buy[1] !== it.buy[0] ? '–' + it.buy[1] : '') + '), unless you already have one']); } else unknown.push(it.need); continue; }
         if (have.has(t)) { if (it.buy) owned = true; continue; }
         if (it.buy) { if (cost) { cost[0] += it.buy[0]; cost[1] += it.buy[1]; } notes.push(['ok', 'Includes buying ' + it.buyNote + ' ($' + it.buy[0] + (it.buy[1] !== it.buy[0] ? '–' + it.buy[1] : '') + ')']); }
         else { blocked = true; needs.push(it.need); }
