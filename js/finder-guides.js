@@ -382,6 +382,32 @@
           src: [['CareerOneStop: be strategic with your first resume', 'https://blog.careeronestop.org/?p=2395']] }
       ] },
 
+    { id: 'new-website', type: 'Quick Guide', title: 'Build your first website', proposedNew: true,
+      terms: ['website', 'web site', 'build website', 'make website', 'create website', 'build a website', 'make a website', 'my own website', 'personal website', 'portfolio website', 'web page', 'webpage', 'site', 'html', 'web design'],
+      summary: 'Get a simple site live today for free, then decide whether to build a custom one with AI help or learn the code yourself.',
+      items: {},
+      routes: [
+        { key: 'sites', done: true, check: 'You can open your site’s public link on your phone, signed out, and every page loads.', title: 'Make it in Google Sites (no code)', gets: 'A live, free website today, with no coding', priority: 1, terms: ['easy', 'fast', 'free', 'no code', 'google sites', 'portfolio', 'simple'],
+          requires: 'A Google account you manage yourself. Accounts managed by a parent with Family Link can’t create Google Sites, and some school accounts only let people inside the school see the site.',
+          cost: [0, 0], costNote: 'Free with a Google account. A custom domain name is optional and costs extra.', time: [60, 180], timeNote: 'Planning estimate for a few pages.', level: 0, tools: ['computer'], risk: 'Caution',
+          steps: ['Write down what the site is for and the 3 to 5 pages it needs (for example Home, Projects, Contact).', 'Open Google Sites and pick a template under “Start a new site”.', 'Replace the sample text and photos with your own. Use only photos you took or have permission to use.', 'Leave out your home address, phone number and school schedule. Use a contact form or a separate email instead.', 'Click Publish, choose the web address, and open the link while signed out to check it.'],
+          mistake: 'Publishing personal details or other people’s photos. Anything public can be copied and kept.',
+          tradeoff: 'Fastest and free, but the designs are basic and you can’t add custom code.',
+          src: [['Google Sites Help: how to use Google Sites', 'https://support.google.com/sites/answer/6372878']] },
+        { key: 'ai', done: true, check: 'Your site loads from its github.io address on your phone, and you can explain what each file does.', title: 'Build a custom site with an AI assistant, host it free on GitHub Pages', gets: 'A custom-designed site that you own the code for', priority: 2, terms: ['ai', 'claude', 'chatgpt', 'custom', 'code', 'design', 'github', 'html', 'css', 'subscription', 'paid'],
+          requires: 'A GitHub account (13 or older). Claude requires users to be 18 or older; ChatGPT is for 13 and up, and users under 18 need a parent’s permission.',
+          cost: [0, 20], costNote: 'Free tiers are enough for a small site. A paid plan gives much more help per day: Claude Pro is $20 a month, or $17 a month billed yearly ($200). GitHub Pages hosting is free for public projects.', time: [120, 480], timeNote: 'Planning estimate for a first site.', level: 1, tools: ['computer'], risk: 'Caution',
+          steps: ['Describe the site to the AI: who it’s for, the pages, the colors and one example site you like. Ask for a plain HTML and CSS site with no build tools.', 'Ask it to explain each file. Change one thing yourself, such as a heading or color, to check you understand it.', 'Create a free GitHub account, make a new public repository, and upload the files, with the home page named index.html.', 'Turn on GitHub Pages in the repository’s Settings > Pages, then open the github.io link it gives you.', 'Paste any error into the AI and ask what it means before you change more code.'],
+          mistake: 'Pasting in code you don’t understand. When it breaks, you can’t fix it. Ask the AI to explain every change.',
+          tradeoff: 'Looks the way you want and teaches real web skills, but takes longer than Google Sites, and the free AI tiers limit how much you can ask per day. GitHub Pages isn’t allowed for online stores or sites that take payments.',
+          src: [['Claude pricing', 'https://claude.com/pricing'], ['GitHub Docs: GitHub Pages limits', 'https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits'], ['OpenAI: is ChatGPT safe for all ages?', 'https://help.openai.com/en/articles/8313401-is-chatgpt-safe-for-all-ages']] },
+        { key: 'learn', done: false, check: 'You built a page from a blank file, without copying, that looks the way you planned.', next: 'Publish it on GitHub Pages, as in the AI route.', title: 'Learn HTML and CSS with freeCodeCamp', gets: 'The skill to build and fix websites yourself', priority: 3, terms: ['learn', 'skill', 'career', 'coding', 'html', 'css', 'web developer'],
+          cost: [0, 0], costNote: 'Free.', time: [WEEK, 2 * MONTH], timeNote: 'A few hours a week for several weeks (planning estimate).', level: 0, tools: ['computer'], risk: 'None',
+          steps: ['Start the Responsive Web Design lessons on freeCodeCamp.', 'Do one short lesson a day instead of one long session a week.', 'After each project, rebuild a small part of it from a blank file without looking.', 'Build your own one-page site and publish it.'],
+          tradeoff: 'Slowest, but you can build anything and fix your own mistakes, and it counts toward a web development career.',
+          src: [['freeCodeCamp', 'https://www.freecodecamp.org/']] }
+      ] },
+
     { id: 'G-0006', type: 'Quick Guide', title: 'Learn with AI without becoming dependent',
       terms: ['ai', 'ai study', 'study with ai', 'ai for studying', 'ai homework', 'use ai', 'chatgpt', 'notebooklm', 'study', 'studying', 'study for test', 'test prep', 'flashcard', 'homework help', 'learn', 'learning'],
       summary: 'Use AI as a tutor that gives hints and quizzes you, not one that does the work.',
@@ -720,6 +746,9 @@
 
   // Names that become links wherever a step mentions them (verified URLs, mostly the guides' own sources).
   const LINKS = {
+      "Google Sites": "https://sites.google.com/",
+      "GitHub Pages": "https://pages.github.com/",
+      "freeCodeCamp": "https://www.freecodecamp.org/",
       "Tinkercad Circuits": "https://www.tinkercad.com/circuits",
       "Tinkercad": "https://www.tinkercad.com/",
       "MIT App Inventor": "https://appinventor.mit.edu/get-started",
