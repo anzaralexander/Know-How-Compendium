@@ -104,13 +104,15 @@
   function termQuery(index, word, isLast, fuzzy, prefix = true) {
     const s = stem(word);
     const alts = index.synonyms.get(s) || [s];
+    // Swapped neighbor letters are one slip, not two ("pyhton" is "python").
+    const swaps = fuzzy && s.length >= 5 ? [...Array(s.length - 1).keys()].map(i => s.slice(0, i) + s[i + 1] + s[i] + s.slice(i + 2)) : [];
     return {
       combineWith: 'OR',
-      queries: alts,
+      queries: alts.concat(swaps.filter(w => !alts.includes(w))),
       // Prefix matching on the last word helps while typing ("electri" finds electrical).
       prefix: t => prefix && isLast && t.length >= 4,
       // Typo tolerance is only used when the exact search finds nothing.
-      fuzzy: t => (!fuzzy ? false : t.length >= 6 ? 2 : t.length >= 5 ? 1 : false),
+      fuzzy: t => (!fuzzy || swaps.includes(t) ? false : t.length >= 8 ? 2 : t.length >= 5 ? 1 : false), // two-letter slips only on long words, so "pirate" is not read as "plate"
     };
   }
 
@@ -170,7 +172,9 @@
       const widened = index.ms.search(andQuery(false, true), opts);
       if (widened.length > results.length) results = widened;
     }
-    if (!results.length) results = index.ms.search(andQuery(true, true), opts);
+    // Typo tolerance is a guess ("pirate" also looks like "plate"), so results found only that way are labeled as closest matches, never as the best match.
+    let fuzzyOnly = false;
+    if (!results.length) { results = index.ms.search(andQuery(true, true), opts); fuzzyOnly = results.length > 0; }
     if (results.length) {
       if (optional.length && required !== optional) {
         // Optional words raise the score of entries that also contain them.
@@ -193,7 +197,7 @@
       results = results
         .map(r => (hasPhrase(index.byId.get(r.id), phrase) ? { ...r, score: r.score * 1.5 } : r))
         .sort((a, b) => b.score - a.score);
-      return { mode: 'all', results };
+      return { mode: fuzzyOnly ? 'closest' : 'all', results: fuzzyOnly ? results.slice(0, 10) : results };
     }
     if (required.length >= 2) {
       const orResults = closest(index, required, opts);

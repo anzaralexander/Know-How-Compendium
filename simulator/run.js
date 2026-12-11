@@ -40,6 +40,8 @@ async function settle(page) { await page.waitForLoadState('networkidle').catch((
 async function setControls(page, p, log) {
   const has = await page.$('[data-control]');
   if (!has) { log.controls = 'not available on this site'; return; }
+  // A student taps the folded situation line to open it before answering.
+  const fold = await page.$('details.kf-fit:not([open]) > summary'); if (fold) { await fold.click(); await settle(page); }
   const set = [];
   for (const [ctl, map] of Object.entries(CONTROL_VALUES)) {
     const v = map[p.situation[ctl]];

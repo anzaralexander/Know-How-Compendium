@@ -10,6 +10,11 @@
     hand: { label: 'Basic hand tools', need: 'basic hand tools (screwdrivers, adjustable wrench)' }
   };
 
+  // AI eligibility is a hard requirement, not a footnote: a route that needs an AI chatbot is ruled out until the student says they may use one.
+  // ChatGPT: 13+, with a parent's permission under 18 (OpenAI). Claude: 18+ only (Anthropic consumer terms), so it is never the suggested tool here.
+  const AIOK = { label: 'OK to use an AI chatbot (13+, with a parent’s permission if under 18)', need: 'permission to use an AI chatbot: ChatGPT needs you to be 13 or older, with a parent’s permission if you’re under 18' };
+  const AI_SRC = [['OpenAI: ChatGPT age rules', 'https://help.openai.com/en/articles/8313401-is-chatgpt-safe-for-all-ages'], ['Anthropic: Claude is 18+', 'https://www.anthropic.com/legal/consumer-terms']];
+
   const ROADSIDE = { key: 'roadside', done: true, check: 'You and the car are safe, and the car is fixed, started or towed.', title: 'Call roadside assistance', gets: 'A trained driver comes to you', priority: 3,
     cost: [0, 140], costNote: 'Free if your car insurance, car maker or phone plan already includes roadside help, so check first. AAA Classic costs $64.99 a year, but help starts 48 hours after joining unless you pay $75 to skip the wait.',
     time: [30, 120], timeNote: 'Planning estimate for wait time.', level: 0, tools: [], risk: 'None',
@@ -29,7 +34,7 @@
       routes: [
         { key: 'store', done: false, check: 'You have the printed code report and wrote the code down.', next: 'Have the cause tested before buying parts (professional diagnosis).', title: 'Free code scan at an auto parts store', gets: 'The trouble code and a list of possible causes', priority: 1,
           cost: [0, 0], costNote: 'Free at AutoZone (Fix Finder), O’Reilly (VeriScan) and Advance Auto Parts, for cars from 1996 or newer.', time: [15, 60], timeNote: 'The scan takes minutes. Add travel and waiting.', level: 0, tools: ['store'], risk: 'Caution',
-          steps: ['Go only if the light is steady and the car drives normally.', 'Ask at the counter for a free check engine light scan. Staff plug a reader into the port under your dashboard.', 'Keep the printed report and write down the code, for example P0420.', 'Do not buy the first part on the list. A code shows where the car detected a problem, not which part failed.'],
+          steps: ['Go only if the light is steady and the car drives normally.', 'Ask at the counter for a free check engine light scan, such as AutoZone’s Fix Finder. Staff plug a reader into the port under your dashboard and give you a printed report.', 'Keep the printed report and write down the code, for example P0420.', 'Do not buy the first part on the list. A code shows where the car detected a problem, not which part failed.'],
           mistake: 'Replacing the first part on the report without testing it.',
           tradeoff: 'Free and quick, but you get a code and a list of possible causes, not a confirmed fault.',
           src: [['AutoZone Fix Finder', 'https://www.autozone.com/lp/fix-finder'], ['O’Reilly free testing', 'https://www.oreillyauto.com/store-services/free-check-engine-light-diagnostic-testing']] },
@@ -385,22 +390,22 @@
     { id: 'new-website', type: 'Quick Guide', title: 'Build your first website', proposedNew: true,
       terms: ['website', 'web site', 'build website', 'make website', 'create website', 'build a website', 'make a website', 'my own website', 'personal website', 'portfolio website', 'web page', 'webpage', 'site', 'html', 'web design'],
       summary: 'Get a simple site live today for free, then decide whether to build a custom one with AI help or learn the code yourself.',
-      items: {},
+      items: { aiok: AIOK },
       routes: [
         { key: 'sites', done: true, check: 'You can open your site’s public link on your phone, signed out, and every page loads.', title: 'Make it in Google Sites (no code)', gets: 'A live, free website today, with no coding', priority: 1, terms: ['easy', 'fast', 'free', 'no code', 'google sites', 'portfolio', 'simple'],
-          requires: 'A Google account you manage yourself. Accounts managed by a parent with Family Link can’t create Google Sites, and some school accounts only let people inside the school see the site.',
-          cost: [0, 0], costNote: 'Free with a Google account. A custom domain name is optional and costs extra.', time: [60, 180], timeNote: 'Planning estimate for a few pages.', level: 0, tools: ['computer'], risk: 'Caution',
+          requires: 'A Google account. If a parent manages yours with Family Link, Google Sites may be limited: Google says those accounts can view and edit sites shared with them. A school account may only let people at your school see the site.',
+          cost: [0, 0], costNote: 'Free with a Google account.', time: [60, 180], timeNote: 'Planning estimate for a few pages.', level: 0, tools: ['computer'], risk: 'Caution',
           steps: ['Write down what the site is for and the 3 to 5 pages it needs (for example Home, Projects, Contact).', 'Open Google Sites and pick a template under “Start a new site”.', 'Replace the sample text and photos with your own. Use only photos you took or have permission to use.', 'Leave out your home address, phone number and school schedule. Use a contact form or a separate email instead.', 'Click Publish, choose the web address, and open the link while signed out to check it.'],
           mistake: 'Publishing personal details or other people’s photos. Anything public can be copied and kept.',
-          tradeoff: 'Fastest and free, but the designs are basic and you can’t add custom code.',
-          src: [['Google Sites Help: how to use Google Sites', 'https://support.google.com/sites/answer/6372878']] },
+          tradeoff: 'Fastest and free, but you get limited control over the design and the code underneath. You can embed small pieces of HTML, CSS or JavaScript, not change the whole site.',
+          src: [['Google Sites Help: how to use Google Sites', 'https://support.google.com/sites/answer/6372878'], ['Google Sites Help: embed code', 'https://support.google.com/sites/answer/90569'], ['Google: Family Link accounts and Sites (2020)', 'https://workspaceupdates.googleblog.com/2020/04/google-sites-templates-banners-family.html']] },
         { key: 'ai', done: true, check: 'Your site loads from its github.io address on your phone, and you can explain what each file does.', title: 'Build a custom site with an AI assistant, host it free on GitHub Pages', gets: 'A custom-designed site that you own the code for', priority: 2, terms: ['ai', 'claude', 'chatgpt', 'custom', 'code', 'design', 'github', 'html', 'css', 'subscription', 'paid'],
-          requires: 'A GitHub account (13 or older). Claude requires users to be 18 or older; ChatGPT is for 13 and up, and users under 18 need a parent’s permission.',
-          cost: [0, 20], costNote: 'Free tiers are enough for a small site. A paid plan gives much more help per day: Claude Pro is $20 a month, or $17 a month billed yearly ($200). GitHub Pages hosting is free for public projects.', time: [120, 480], timeNote: 'Planning estimate for a first site.', level: 1, tools: ['computer'], risk: 'Caution',
+          requires: 'A free GitHub account, which needs you to be 13 or older. Use an AI chatbot you’re allowed to: ChatGPT is for 13 and up, with a parent’s permission if you’re under 18. Claude is for adults only. Not allowed yet? Use Google Sites or the freeCodeCamp route instead.',
+          cost: [0, 0], costNote: 'Free tiers of AI chatbots are enough for a small site, and GitHub Pages hosting is free for public projects. Paid AI plans aren’t needed.', time: [120, 480], timeNote: 'Planning estimate for a first site.', level: 1, tools: ['computer', 'aiok'], risk: 'Caution',
           steps: ['Describe the site to the AI: who it’s for, the pages, the colors and one example site you like. Ask for a plain HTML and CSS site with no build tools.', 'Ask it to explain each file. Change one thing yourself, such as a heading or color, to check you understand it.', 'Create a free GitHub account, make a new public repository, and upload the files, with the home page named index.html.', 'Turn on GitHub Pages in the repository’s Settings > Pages, then open the github.io link it gives you.', 'Paste any error into the AI and ask what it means before you change more code.'],
           mistake: 'Pasting in code you don’t understand. When it breaks, you can’t fix it. Ask the AI to explain every change.',
-          tradeoff: 'Looks the way you want and teaches real web skills, but takes longer than Google Sites, and the free AI tiers limit how much you can ask per day. GitHub Pages isn’t allowed for online stores or sites that take payments.',
-          src: [['Claude pricing', 'https://claude.com/pricing'], ['GitHub Docs: GitHub Pages limits', 'https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits'], ['OpenAI: is ChatGPT safe for all ages?', 'https://help.openai.com/en/articles/8313401-is-chatgpt-safe-for-all-ages']] },
+          tradeoff: 'Looks the way you want and teaches real web skills, but takes longer than Google Sites, and free AI tiers limit how much you can ask per day. GitHub Pages isn’t meant for online stores or businesses, or for handling passwords or payments.',
+          src: [['GitHub Docs: GitHub Pages limits', 'https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits'], ['GitHub Terms: 13 or older', 'https://docs.github.com/en/site-policy/github-terms/github-terms-of-service']].concat(AI_SRC) },
         { key: 'learn', done: false, check: 'You built a page from a blank file, without copying, that looks the way you planned.', next: 'Publish it on GitHub Pages, as in the AI route.', title: 'Learn HTML and CSS with freeCodeCamp', gets: 'The skill to build and fix websites yourself', priority: 3, terms: ['learn', 'skill', 'career', 'coding', 'html', 'css', 'web developer'],
           cost: [0, 0], costNote: 'Free.', time: [WEEK, 2 * MONTH], timeNote: 'A few hours a week for several weeks (planning estimate).', level: 0, tools: ['computer'], risk: 'None',
           steps: ['Start the Responsive Web Design lessons on freeCodeCamp.', 'Do one short lesson a day instead of one long session a week.', 'After each project, rebuild a small part of it from a blank file without looking.', 'Build your own one-page site and publish it.'],
@@ -411,10 +416,10 @@
     { id: 'G-0006', type: 'Quick Guide', title: 'Learn with AI without becoming dependent',
       terms: ['ai', 'ai study', 'study with ai', 'ai for studying', 'ai homework', 'use ai', 'chatgpt', 'notebooklm', 'study', 'studying', 'study for test', 'test prep', 'flashcard', 'homework help', 'learn', 'learning'],
       summary: 'Use AI as a tutor that gives hints and quizzes you, not one that does the work.',
-      items: {},
+      items: { aiok: AIOK },
       routes: [
         { key: 'tutor', done: false, check: 'You solved a similar problem with no AI and checked it against your class notes.', next: 'Quiz yourself again on a different day.', title: 'Ask an AI tutor for hints, not answers', gets: 'Unstuck on a problem, and you still did the thinking', priority: 1, terms: ['homework', 'stuck', 'chatgpt', 'explain'],
-          cost: [0, 0], costNote: 'Free tiers work. ChatGPT’s Study and learn mode is free when you’re logged in.', time: [15, 45], level: 0, tools: ['computer'], risk: 'Caution',
+          cost: [0, 0], costNote: 'Free tiers work. ChatGPT’s Study and learn mode is free when you’re logged in.', time: [15, 45], level: 0, tools: ['computer', 'aiok'], risk: 'Caution',
           steps: ['Check your class and school AI rules first.', 'In ChatGPT, turn on Study and learn mode from the tools menu, or start with: “Don’t give me the answer. Give me one hint at a time.”', 'Say exactly where you’re stuck, try the next step yourself, then ask for the next hint.', 'Check the explanation against your notes or textbook, then solve a similar problem with no AI.'],
           mistake: 'Copying the answer. You feel like you learned it, then you can’t do it on the test.',
           tradeoff: 'Fast help whenever you’re stuck, but AI can be confidently wrong, so check it.',
@@ -672,7 +677,7 @@
           mistake: 'Combining the sensor and output before each one works on its own.',
           tradeoff: 'Free and safe, but a simulation doesn’t prove real hardware will work.',
           src: [['Wokwi', 'https://wokwi.com/'], ['Wokwi: HC-SR04 sensor', 'https://docs.wokwi.com/parts/wokwi-hc-sr04']] },
-        { key: 'kit', done: true, check: 'Your real circuit works the same way the simulation did.', title: 'Build it with an Arduino Starter Kit', gets: 'Real circuits, motors and sensors you can hold', priority: 2, terms: ['buy', 'kit', 'real', 'build'],
+        { key: 'kit', done: true, check: 'Your real circuit works the same way the simulation did.', title: 'Build it with an Arduino Starter Kit', gets: 'Real circuits, motors and sensors you can hold', priority: 2, terms: ['buy', 'kit', 'real', 'real parts', 'starter kit'],
           cost: [0, 0], costNote: 'The official Arduino Starter Kit is $110 with an Uno board, parts and a book of 15 projects (Arduino store, Dec 2026).', time: [DAY, 4 * WEEK], timeNote: 'One project takes an hour or two. All 15 take a few weeks.', level: 1, tools: ['kit', 'computer'], risk: 'Caution',
           steps: ['Start with project 1 in the kit’s book, even if it looks easy.', 'Rebuild the circuit you tested in Wokwi.', 'Power everything from USB or the kit’s batteries, never from a wall outlet.', 'Ask your instructor about a school robotics team for bigger builds.'],
           tradeoff: 'Real hands-on skills, but it costs money and debugging real wiring takes patience.',
@@ -727,10 +732,10 @@
     { id: 'G-0002', type: 'Quick Guide', title: 'Practice a job interview',
       terms: ['interview', 'job interview', 'mock interview', 'interview questions', 'interview practice', 'practice interview', 'prepare for interview', 'interview tips'],
       summary: 'Practice out loud for the actual job, with AI and with a real person.',
-      items: {},
+      items: { aiok: AIOK },
       routes: [
         { key: 'ai', done: false, check: 'You can answer the common questions out loud with true examples, without reading.', next: 'Do one practice round with a real person.', title: 'Run a mock interview with AI', gets: 'Unlimited practice tailored to the job', priority: 1, terms: ['ai', 'chatgpt', 'questions'],
-          cost: [0, 0], costNote: 'Free tiers work.', time: [30, 60], level: 0, tools: ['computer'], risk: 'None',
+          cost: [0, 0], costNote: 'Free tiers work.', time: [30, 60], level: 0, tools: ['computer', 'aiok'], risk: 'None',
           steps: ['Paste the job posting, without your personal information.', 'Ask: “Act as the hiring manager. Ask me one question at a time and give feedback on each answer. Don’t invent experience for me.”', 'Answer each question out loud before typing.', 'Redo your weakest answers until they sound natural.'],
           mistake: 'Memorizing scripted answers. Interviewers can tell.',
           tradeoff: 'Practice any time, but AI can’t judge your body language or eye contact.',
@@ -744,9 +749,101 @@
 
   ];
 
+  // ---- Pilot (PROPOSED, Dec 2026): richer shortcuts on five topics. Merged onto the guides above. ----
+  // Topic level: before (prerequisites, always visible), example (finished example), expert (insider tip + what not to waste money on),
+  // stuck (if this, then that), handoff (copyable summary for an expert), glossary (terms defined where they first appear).
+  // Route level: goal ('do' | 'learn' | 'both'), active (minutes of real work, when it differs from elapsed time), prompt (AI starter prompt), kit (ready-made text to copy).
+  const AI_CARE = 'Leave out your full name, address, school and passwords. AI can sound sure and still be wrong, and it can invent sources, so check anything important on an official page.';
+  const PILOT = {
+    'new-website': {
+      example: ['See what the custom routes can build: this site', 'https://github.com/anzaralexander/Know-How-Compendium', 'Plain HTML and CSS, hosted free on GitHub Pages. Open the code to see how it’s built.'],
+      expert: { early: true, tip: 'Write your page text before you pick a template or a design. A plain site with clear, real content beats a fancy template full of placeholder text.', skip: 'a domain name or a paid website plan before the site has real content. You can add a custom domain to a GitHub Pages site later.', src: [['GitHub Docs: custom domains', 'https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/about-custom-domains-and-github-pages']] },
+      stuck: [
+        ['GitHub Pages shows a 404 page', 'Name the home page index.html, all lowercase, and put it at the top level of the repository. Index.html with a capital I won’t work.'],
+        ['Your Google Sites link works for you but not for friends', 'You may be signed in with a school account that only lets people at your school see it. Publish from a personal Google account instead.'],
+        ['The AI’s code broke something', 'Go back to the last version that worked, paste the exact error, and ask the AI to explain the cause before it changes any code.']],
+      stuckSrc: [['GitHub Docs: fixing 404 errors', 'https://docs.github.com/en/pages/getting-started-with-github-pages/troubleshooting-404-errors-for-github-pages-sites']],
+      handoff: { to: 'a teacher or friend', text: 'Could you look at my website? [link]\nIt’s for: [what the site is for]\nPlease check:\n1. Is it clear what the site is for within 5 seconds?\n2. Does it work on your phone?\n3. Is there anything on it I shouldn’t have made public?' },
+      glossary: { 'repository': 'a project folder on GitHub that holds your site’s files', 'HTML': 'the language that gives a web page its text and structure', 'CSS': 'the language that sets colors, fonts and layout', 'domain name': 'a web address you rent, like yourname.com' },
+      routes: {
+        sites: { goal: 'do' },
+        ai: { goal: 'both', time: [DAY, 2 * WEEK], active: [120, 480], timeNote: 'About 2–8 hours of work, usually spread over a few days (planning estimate).',
+          prompt: { text: 'You are helping me build my first website. It is for: [who it is for and what it should do]. Pages: [list 3–5 pages].\nMy situation: goal {goal}, budget {budget}, time {time}, experience {skill}.\nI want plain HTML and CSS files I can host free on GitHub Pages, with no build tools.\nBefore you start, ask me only the questions you really need (at most 5). Then:\n1. Propose a simple plan and the list of files.\n2. Work one stage at a time, and wait for me before the next stage.\n3. Explain important choices in plain words for a beginner.\n4. After each stage, tell me how to check it myself on my phone.\nIf my goal is to learn the skill, give me a hint and let me try each part before you show the solution.\nUse [placeholders] for anything personal. Never invent facts, links or sources, and tell me when you’re not sure.',
+            next: ['This part looks wrong on my phone: [describe it]. Explain why before you change the code.', 'Explain this file line by line as if I have never seen HTML: [paste the file].'] } },
+        learn: { goal: 'learn', active: [1200, 3000], timeNote: 'Roughly 20–50 hours of lessons, a few hours a week (planning estimate).' }
+      } },
+    'G-0044': {
+      before: ['Know your car’s year, make and model. They’re on your registration and insurance card.', 'Code scans and readers need an OBD-II port: gasoline cars from 1996 on, diesels from 1997 on, and a few 1994–95 cars. Older cars need a shop.'],
+      beforeSrc: [['California Air Resources Board: OBD II fact sheet', 'https://ww2.arb.ca.gov/resources/fact-sheets/board-diagnostic-ii-obd-ii-systems-fact-sheet']],
+      expert: { early: true, tip: 'Before you drive anywhere, check the gas cap. With the car parked and the engine off, make sure a screw-on cap is on tightly. A loose or faulty fuel cap can turn the light on. If the light stays on, still get the code read.', skip: 'an expensive scanner before you’ve tried the free store scan, or any part based only on the code.', src: [['AAA: check engine light', 'https://www.aaa.com/autorepair/articles/check-engine-light']] },
+      stuck: [
+        ['The reader won’t connect', 'Turn the key to ON with the engine off, and push the plug firmly into the port under the dashboard near the steering column.'],
+        ['The light went off by itself', 'Have the code read anyway. The car often keeps a record of the fault, and knowing it now can save a bigger repair later.'],
+        ['The shop’s quote seems high', 'Ask which test confirmed the fault, then get a second written estimate before you approve any work.']],
+      handoff: { to: 'a mechanic', text: 'Car: [year, make, model], about [mileage] miles\nCheck engine light: [steady or flashing], since [date]\nCode(s): [for example P0420, or “not read yet”]\nWhat I notice: [noises, smells, shaking, how it drives]\nAlready done: [for example tightened the gas cap, free scan at a parts store]\nPlease call me with the diagnosis and a written estimate before doing any work.' },
+      glossary: { 'OBD-II': 'the standard plug and code system in cars from 1996 on', 'trouble code': 'a letter and four numbers, like P0420, that names the system that reported a problem' },
+      routes: {} },
+    'new-resume': {
+      before: ['A list of what you’ve done: your school and EVIT program, certifications, clubs, sports, volunteering, jobs and projects.', 'Ask one or two adults, such as a teacher, coach or supervisor, if they’ll be a reference before you list them.'],
+      example: ['See finished examples: two first-year resumes built from high school experience', 'https://career.arizona.edu/resources/early-career-resume-examples-includes-high-school-experience/', 'From the University of Arizona career center, as Word templates.'],
+      expert: { tip: 'Start each line with what you did, then add a result or a number. “Trained 3 new volunteers” beats “Responsible for training.”', skip: 'a paid resume builder. Some charge you to download the resume you made. The free templates in Google Docs or Word work fine.' },
+      stuck: [
+        ['You don’t have enough to put on it', 'Class projects, skills from your program, volunteering and family responsibilities like caring for siblings all count. Write what you did and what it shows.'],
+        ['It runs over one page', 'Merge similar lines, cut anything from before high school, and keep only what fits this job.'],
+        ['You’re not hearing back', 'Change the top third of the resume for each job, using the posting’s own words where they’re true, and follow up after a week.']],
+      handoff: { to: 'a teacher or counselor', text: 'Here’s my resume for [job title] at [employer]. Posting: [link]\nCould you tell me:\n1. The weakest line\n2. Anything missing for this job\n3. Any typos\nI need to send it by [date]. Thank you!' },
+      routes: {
+        template: { kit: [['Copy a one-page outline', '[Your name]\n[City, State] · [phone] · [email]\n\nEDUCATION\n[High school], expected graduation [month year]\n[EVIT program], [campus], [years]\n\nCERTIFICATIONS\n[for example OSHA 10, CPR, industry certification], [year]\n\nSKILLS\n[3–6 skills from your program or experience]\n\nEXPERIENCE\n[Job, volunteer role or project], [where], [dates]\n- [What you did], [result or number]\n- [What you did], [result or number]'],
+            ['Ask someone to be a reference', 'Hi [name], I’m applying for [job] at [employer]. Would you be willing to be a reference for me? I’d list your name, title and [phone or email]. I can send you my resume and the job posting.']],
+          prompt: { label: 'Optional: ask AI to improve the wording, with true facts only', text: 'Here is my resume with my name and contact details replaced by [brackets]: [paste]. I’m applying for [job title]. Key requirements from the posting: [paste].\nMy experience: {skill}.\nRules: use only facts I give you. Never add experience, achievements, numbers or qualifications I didn’t give you. If something is unclear, ask me instead of guessing.\n1. Ask me up to 3 short questions about things I may have left out.\n2. Then suggest clearer, more professional wording for my 3 weakest lines, one at a time, and explain each change in plain words.\n3. List any spelling or grammar mistakes.\nI’ll check every line myself before I use it.',
+            next: ['Which words from the posting fit my real experience? Show me where each one could go.'],
+            ages: 'Only use an AI tool you’re allowed to. ChatGPT is for 13 and up, with a parent’s permission if you’re under 18. Claude is for adults only. Not allowed? Ask a teacher or counselor instead.' } }
+      } },
+    'G-0046': {
+      before: ['For a job: your Social Security number and identity documents for the hiring form (Form I-9). Under 18 without photo ID? A parent or guardian can confirm who you are on the form, unless the employer uses E-Verify.', 'A safe way to get paid, such as a bank account in your name or a parent’s.'],
+      beforeSrc: [['USCIS: Form I-9 for minors', 'https://uscis.gov/i-9-central/complete-correct-form-i-9/minors']],
+      expert: { tip: 'Apply in person when it’s quiet, such as mid-afternoon on a weekday, and ask for the hiring manager. A face and a good first impression stand out from a stack of online applications.', skip: '“starter kits”, training or business opportunities you have to pay for before you can earn. Honest employers never ask you to pay to get a job.', src: [['FTC: job scams', 'https://consumer.ftc.gov/articles/job-scams']] },
+      stuck: [
+        ['No reply a week after applying', 'Call or stop by, say your name, and ask whether they’ve looked at your application and when they usually hire.'],
+        ['You’re under 14 or can’t get to a job', 'Start with the neighborhood service route on your own street.'],
+        ['A customer won’t pay', 'Agree on the price before you start, get paid when the job is done, and bring a parent into the conversation. Do small jobs first with new customers.']],
+      routes: {
+        job: { active: [90, 180], timeNote: 'About 30 minutes per application. Hearing back often takes 1–4 weeks (planning estimate).',
+          kit: [['Follow-up call or visit', 'Hi, my name is [name]. I applied for the [job] position on [date]. I wanted to check whether you’ve had a chance to look at my application, and when you usually hire. I can work [days and times].']] },
+        service: { kit: [['What to say to a neighbor', 'Hi, I’m [first name] and I live on [street]. This month I’m doing [yard work / pet sitting / tutoring] for $[price] per [job or hour]. Would that help you? You’re welcome to check with my parent first: [parent’s number].']] },
+        sell: { active: [300, 900], timeNote: 'About 5–15 hours of work over a few weeks (planning estimate).' }
+      } },
+    'G-0004': {
+      before: ['A computer with a web browser. Wokwi runs in the browser, so a school computer works.', 'No account needed to start. Wokwi saves projects in your browser; sign in to open them on another device.'],
+      beforeSrc: [['Wokwi FAQ', 'https://docs.wokwi.com/faq']],
+      example: ['See a finished example: a distance sensor that lights an LED', 'https://wokwi.com/projects/290056311044833800', 'From Wokwi’s own HC-SR04 examples. Press play, then drag the obstacle.'],
+      expert: { tip: 'Print what the sensor sees. Add Serial.println(distance) and watch the numbers in the Serial Monitor before you write any if-statements. Most beginner bugs show up right there.', skip: 'a big robot kit before you finish the simulation. By then you’ll know which parts you actually need.' },
+      stuck: [
+        ['The distance reads 0 or never changes', 'Check that the TRIG and ECHO pin numbers in your code match the pins you wired.'],
+        ['Upload fails on a real board', 'Pick your board and port in the Arduino IDE board selector, or under Tools > Port.'],
+        ['It worked in Wokwi but not on the real board', 'Test one part at a time on the real board, starting with the Blink example.']],
+      stuckSrc: [['Wokwi: HC-SR04 pins', 'https://docs.wokwi.com/parts/wokwi-hc-sr04'], ['Arduino Help Center: no upload port', 'https://support.arduino.cc/hc/en-us/articles/360020831120-Failed-uploading-no-upload-port-provided']],
+      handoff: { to: 'your instructor', text: 'My project: [Wokwi link]\nIt should: [what you expect]\nInstead it: [what happens]\nI already tried: [what you changed]\nCould you help me find what to check next?' },
+      glossary: { 'Serial Monitor': 'a window that shows messages your code prints while it runs', 'Arduino': 'a small programmable board that reads sensors and controls lights and motors' },
+      routes: {
+        sim: { goal: 'both',
+          prompt: { label: 'Stuck? Ask AI to explain, not rewrite', text: 'I’m learning Arduino in the Wokwi simulator. My experience: {skill}. Here is my code: [paste].\nIt should [what you expect], but [what happens].\nBefore suggesting a fix, ask me which pins I connected each part to.\nThen give me a hint first and let me try. If I’m still stuck, explain the problem in plain words and point to the line.\nDon’t rewrite the whole program. Show the smallest change, tell me how to test it, and say so if you’re not sure.',
+            next: ['Explain what each line of this code does, as if I’m new to programming: [paste].'],
+            ages: 'Only use an AI tool you’re allowed to. ChatGPT is for 13 and up, with a parent’s permission if you’re under 18. Claude is for adults only. Not allowed? Ask a teacher or counselor instead.' } },
+        kit: { goal: 'do', active: [60, 120], timeNote: 'One project takes an hour or two. All 15 take a few weeks.' }
+      } }
+  };
+  for (const g of GUIDES) {
+    const p = PILOT[g.id]; if (!p) continue;
+    const { routes, ...topic } = p;
+    Object.assign(g, topic, { pilot: true });
+    for (const r of g.routes) if (routes[r.key]) Object.assign(r, routes[r.key]);
+  }
+
   // Names that become links wherever a step mentions them (verified URLs, mostly the guides' own sources).
   const LINKS = {
       "Google Sites": "https://sites.google.com/",
+      "Fix Finder": "https://www.autozone.com/lp/fix-finder",
       "GitHub Pages": "https://pages.github.com/",
       "freeCodeCamp": "https://www.freecodecamp.org/",
       "Tinkercad Circuits": "https://www.tinkercad.com/circuits",
@@ -798,6 +895,6 @@
       "IBEW": "https://ibew.org/"
   };
 
-  root.KHDATA = { TOOLS, GUIDES, LINKS, DAY, WEEK, MONTH, YEAR };
+  root.KHDATA = { TOOLS, GUIDES, LINKS, AI_CARE, DAY, WEEK, MONTH, YEAR };
   if (typeof module !== 'undefined') module.exports = root.KHDATA;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
