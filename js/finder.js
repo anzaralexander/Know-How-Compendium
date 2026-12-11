@@ -158,16 +158,33 @@
       save(); rerender();
     });
   }
-  // Homepage panel: students can set budget, time and experience before they search. Tools depend on the task,
-  // so they're asked on the shortcut page. Everything stays optional.
-  function homePanel(view) {
-    const box = document.createElement('section');
+  // Homepage: get a student to one expert answer in seconds.
+  // Real shortcuts to tap, a one-line optional situation, and one sample answer that shows what they'll get.
+  function homePanel(view, starters, sampleQ) {
+    const box = document.createElement('div');
     box.className = 'kf kf-home';
-    box.setAttribute('aria-label', 'Your situation');
+    const label = (k) => { const o = CTL[k].opts.find(o => o[2] === st.c[k]); return o ? o[0] : st.c[k] != null ? '$' + st.c[k] : 'Any'; };
+    const sample = () => {
+      const f = K && K.search(sampleQ);
+      if (!f || f.kind !== 'guide' || f.guide.converted) return '';
+      const g = f.guide, res = K.recommend(g, sit(g), f.words), l = res.best;
+      if (!l) return '';
+      const r = l.r, href = '#/s/' + enc(g.id) + '/' + enc(sampleQ);
+      return `<section class="kf-sample" aria-label="Example answer"><p class="kf-eyebrow">Example: what you get when you search “${esc(sampleQ)}”</p>
+        <div class="best" style="--c:var(--kf-red)"><span class="kick">Your shortcut <span class="pill p-${l.status}">${STATUS[l.status]}</span></span>
+        <span class="h3">${r.title}</span>
+        <span class="facts"><span>${money(l.cost)}</span><span>${span(r.time)}</span><span>${LEVEL[r.level]}</span></span>
+        ${g.safety ? `<p class="req"><b>Safety check first:</b> ${g.safety.q}</p>` : ''}
+        <ol class="steps">${r.steps.slice(0, 3).map(x => `<li>${linkify(x)}</li>`).join('')}</ol>
+        ${r.check ? `<p class="trade" style="background:var(--kf-fit)"><b>How you know it worked:</b> ${r.check}</p>` : ''}
+        <a class="open" href="${href}">Open the full shortcut, with ${g.routes.length} routes →</a></div></section>`;
+    };
     const draw = () => {
-      box.innerHTML = `<h2>Your situation <span class="opt">(optional)</span></h2><p class="hint">Set these and every shortcut you search for is picked to fit them. Experience and tools are asked once you pick a task. Your answers stay on this device.</p>` +
+      box.innerHTML = `<nav class="kf-starters" aria-label="Popular shortcuts"><p class="kf-eyebrow">Popular shortcuts</p>${starters.map(t => `<a class="kf-starter" href="#/search/${enc(t.q)}">${esc(t.label)}</a>`).join('')}</nav>
+        <details class="kf-sit"><summary>Your situation <span class="opt">(optional)</span>: Budget <b>${label('budget')}</b> · Time <b>${label('time')}</b> <span class="kf-edit">Change ▾</span></summary>
+        <p class="hint">Every shortcut is picked to fit these. Experience and tools are asked once you pick a task. Your answers stay on this device.</p>` +
         Object.entries(CTL).filter(([k]) => k !== 'skill').map(([k, c]) => `<fieldset class="q"><legend>${c.label}</legend><div class="chips">${c.opts.map(([lab, val, n]) => `<button type="button" class="chip" data-control="${k}" data-value="${val}" aria-pressed="${st.c[k] === n}">${lab}</button>`).join('')}${k === 'budget' && st.c.budget != null && !c.opts.some(o => o[2] === st.c.budget) ? `<button type="button" class="chip" data-control="budget" data-value="typed" aria-pressed="true">$${st.c.budget}</button>` : ''}</div></fieldset>`).join('') +
-        (st.c.budget != null || st.c.time != null ? '<button type="button" class="chip" data-reset="1">Clear my answers</button>' : '');
+        (st.c.budget != null || st.c.time != null ? '<button type="button" class="chip" data-reset="1">Clear my answers</button>' : '') + `</details>` + sample();
     };
     box.addEventListener('click', e => {
       const t = e.target.closest('button'); if (!t) return;
@@ -177,6 +194,7 @@
         if (v === 'typed') st.c.budget = null; else { const opt = CTL[k].opts.find(o => o[1] === v); st.c[k] = on ? null : opt[2]; }
       }
       save(); draw();
+      const d = box.querySelector('.kf-sit'); if (d) d.open = true;
     });
     draw();
     view.prepend(box);

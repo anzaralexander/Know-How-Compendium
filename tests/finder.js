@@ -32,6 +32,12 @@ for (const g of globalThis.KHDATA.GUIDES.filter(g => !g.converted)) for (const r
   }
 }
 console.log(`Link checks: ${linkChecks} names in steps, all linked unless listed above`);
+// Homepage starters must each open a full shortcut, not a fallback page.
+const win = {}; new Function('window', fs.readFileSync(path.join(root, 'js/config.js'), 'utf8'))(win);
+for (const t of win.KNOWHOW_CONFIG.starters || []) {
+  const r = K.search(t.q);
+  if (r.kind !== 'guide' || r.guide.converted || r.closest) { fail++; console.log('FAIL starter:', t.label, '| search', t.q, 'does not open a full shortcut'); }
+}
 const total = K.SEARCH_TESTS.length + TESTS.length;
 console.log(`Finder tests: ${total - fail} of ${total} pass`);
 process.exit(fail ? 1 : 0);
