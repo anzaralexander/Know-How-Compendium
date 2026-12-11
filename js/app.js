@@ -54,9 +54,12 @@
     let h = 0; for (const ch of String(q)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
     return `<p class="joke">${esc(jokes[h % jokes.length])}</p>`;
   }
-  function missedLink(q) {
+  // The feedback form link. 'answer' is the short line under an answer page; the default is for result lists.
+  let lastQ = '';
+  function missedLink(q, kind) {
     if (!C.missedSearchFormUrl) return '';
     const url = C.missedSearchFormUrl.replace('{q}', encodeURIComponent(q || ''));
+    if (kind === 'answer') return `<p class="missed fb">Did this help? <a href="${esc(url)}" target="_blank" rel="noopener">👎 Not really: tell us what was missing</a>. Anonymous, 1 minute.</p>`;
     return `<p class="missed">Didn't find what you needed? <a href="${esc(url)}" target="_blank" rel="noopener">Tell us what you searched for</a>. It's anonymous.</p>`;
   }
   function tiles() {
@@ -81,6 +84,7 @@
   // ---------- pages ----------
   function home() {
     setTitle('');
+    lastQ = '';
     input.value = '';
     const pop = C.popular.map(id => index.byId.get(id)).filter(Boolean);
     if (C.finder && window.KHFinder) {
@@ -105,6 +109,7 @@
     const to = !all && C.finder && window.KHFinder && window.KHFinder.target(q);
     if (to) { location.replace(to); return; }
     setTitle(q);
+    lastQ = q;
     input.value = q;
     const r = S.search(index, q);
     const items = r.results.slice(0, 40).map(x => index.byId.get(x.id)).filter(Boolean);
@@ -213,7 +218,7 @@
     const refs = list(e.reference_urls).map(safeUrl).filter(Boolean);
     if (refs.length) html += `<p class="meta">Sources: ${refs.map((u, i) => `<a href="${esc(u)}" rel="noopener">${esc(host(u))}${refs.length > 1 ? ' ' + (i + 1) : ''}</a>`).join(', ')}</p>`;
     if (e.last_verified) html += `<p class="meta">Last checked ${esc(e.last_verified)}</p>`;
-    html += `</article>`;
+    html += missedLink(lastQ || e.title, 'answer') + `</article>`;
     view.innerHTML = html;
     const btn = document.getElementById('copy');
     if (btn) btn.addEventListener('click', () => {
@@ -226,7 +231,7 @@
     const h = decodeURIComponent(location.hash.replace(/^#\/?/, ''));
     if (h.startsWith('search/')) results(h.slice(7));
     else if (h.startsWith('all/')) results(h.slice(4), true);
-    else if (C.finder && window.KHFinder && h.startsWith('s/')) { const m = h.slice(2).match(/^([^/]+)\/(.*)$/); if (m) { input.value = m[2]; setTitle(m[2]); window.KHFinder.shortcut(view, m[1], m[2], missedLink); } else home(); }
+    else if (C.finder && window.KHFinder && h.startsWith('s/')) { const m = h.slice(2).match(/^([^/]+)\/(.*)$/); if (m) { input.value = m[2]; setTitle(m[2]); lastQ = m[2]; window.KHFinder.shortcut(view, m[1], m[2], missedLink); } else home(); }
     else if (C.finder && window.KHFinder && h.startsWith('sc/')) { input.value = h.slice(3); setTitle(h.slice(3)); window.KHFinder.choose(view, h.slice(3), missedLink); }
     else if (h.startsWith('intent/')) intent(h.slice(7));
     else if (h.startsWith('pick/')) { const m = h.slice(5).match(/^(\d+)\/(.*)$/); if (m) pick(m[1], m[2]); else home(); }

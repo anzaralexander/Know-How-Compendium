@@ -134,6 +134,7 @@
       if (adj.length) h += `<div class="adj"><h4>What changes if you adjust</h4><ul>${adj.join('')}</ul></div>`;
       if (res.others.length) h += '<div class="others"><h4 class="sec">Other routes, best first</h4>' + res.others.map((l, i) => routeCard(g, l, false, res, i + 2)).join('') + '</div>';
     }
+    if (!res.partial) h += missedLink(q, 'answer');
     view.innerHTML = `<div class="kf"><p class="crumbs"><a href="#/all/${enc(q)}">← All results for “${esc(q)}”</a></p><div class="kf-grid"><form class="ctl" onsubmit="return false" aria-label="Your situation">${controls(g)}</form><div class="kf-result" aria-live="polite">${h}</div></div></div>`;
     bind(view, () => shortcut(view, id, q, missedLink));
   }
