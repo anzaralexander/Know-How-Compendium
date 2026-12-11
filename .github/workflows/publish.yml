@@ -1,10 +1,13 @@
 # Every time the data or code changes on main: check the data, run the
 # search tests, and publish the site only if both pass.
+# On a pull request the same checks run, so problems show up before merging;
+# nothing is published until the pull request is merged into main.
 name: Check and publish
 
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -13,7 +16,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  group: ${{ github.event_name == 'pull_request' && format('check-{0}', github.ref) || 'pages' }}
   cancel-in-progress: true
 
 jobs:
@@ -29,15 +32,18 @@ jobs:
       - name: Run the search tests
         run: node tests/run.js --verbose
       - name: Package the site
+        if: github.event_name != 'pull_request'
         run: |
           mkdir _site
           cp -r index.html css js vendor data _site/
       - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request'
         with:
           path: _site
 
   publish:
     needs: check
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
