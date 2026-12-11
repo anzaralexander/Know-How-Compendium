@@ -89,10 +89,11 @@
   const hasGoals = g => g.routes.some(r => r.goal && r.goal !== 'both') && g.routes.some(r => r.goal === 'learn');
   const isMulti = r => r.time && (r.time[1] == null || r.time[1] >= DAY_MIN);
   const DAY_MIN = 480;
+  const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
 
   // A copy-ready block: a template, a script for what to say, or an AI prompt.
   // Folded to one row so the page stays short; Copy works without opening it.
-  const copyBox = (label, text, cls, open) => `<details class="copy ${cls || ''}"${open ? ' open' : ''}><summary class="copy-h"><b>${esc(label)}</b><span class="copy-act"><span class="peek">Show</span><button type="button" class="copy-btn">Copy</button></span></summary><pre>${esc(text)}</pre></details>`;
+  const copyBox = (label, text, cls, open, extra) => `<details class="copy ${cls || ''}"${open ? ' open' : ''}><summary class="copy-h"><b>${esc(label)}</b><span class="copy-act"><span class="peek">Show</span><button type="button" class="copy-btn">Copy</button></span></summary><pre>${esc(text)}</pre>${extra ? `<div class="copy-x">${extra}</div>` : ''}</details>`;
   const fillPrompt = t => t
     .replace('{budget}', st.c.budget == null ? 'not set' : st.c.budget === 0 ? 'free only' : st.c.budget === Infinity ? 'flexible' : '$' + st.c.budget + ' or less')
     .replace('{time}', st.c.time == null ? 'not set' : st.c.time <= 60 ? 'under 1 hour at a time' : st.c.time <= DAY_MIN ? 'about a day' : 'more than a day is fine')
@@ -120,7 +121,7 @@
     const ctl = Object.entries(CTL).filter(([k]) => k !== 'goal' || hasGoals(g));
     const picked = ctl.map(([k, c]) => { const o = c.opts.find(o => o[2] === st.c[k]); return o ? o[0] : k === 'budget' && st.c.budget != null ? '$' + st.c.budget : null; }).filter(Boolean);
     if (st.tools) picked.push(st.tools.length ? 'Tools: ' + st.tools.length : 'No tools');
-    const sum = picked.length ? `Fitted to you: <b>${esc(picked.join(' · '))}</b> <span class="kf-edit">Change</span>` : `Fit this to your ${hasGoals(g) ? 'goal, ' : ''}budget, time and experience <span class="kf-edit">Open</span>`;
+    const sum = picked.length ? `Fitted to you: <b>${esc(picked.join(' · '))}</b> <span class="kf-edit">Change</span>` : `Fit this to your ${hasGoals(g) ? 'goal, ' : ''}budget, time and experience <span class="kf-edit">Choose</span>`;
     let h = '';
     for (const [k, c] of ctl) h += `<fieldset class="q"><legend>${c.label}</legend><div class="chips">${c.opts.map(([lab, val, n]) => `<button type="button" class="chip" data-control="${k}" data-value="${val}" aria-pressed="${st.c[k] === n}">${lab}</button>`).join('')}${k === 'budget' && st.c.budget != null && !c.opts.some(o => o[2] === st.c.budget) ? `<button type="button" class="chip" data-control="budget" data-value="typed" aria-pressed="true">$${st.c.budget} (from your search)</button>` : ''}</div></fieldset>`;
     const tools = Object.entries(D.TOOLS).concat(Object.entries(g.items).filter(([k, t]) => !t.access));
@@ -136,23 +137,26 @@
     const multi = best && isMulti(r);
     const steps = r.steps.map((x, i) => { const t = gloss(linkify(x), g, used); return multi ? `<li><label><input type="checkbox" data-step="${i}"${done.has(i) ? ' checked' : ''}><span>${t}</span></label></li>` : `<li>${t}</li>`; }).join('');
     const p = r.prompt;
-    const ai = p ? `<div class="ai">${copyBox(p.label || 'AI starter prompt', fillPrompt(p.text), 'prompt')}${p.next && p.next.length ? `<p class="small"><b>Then try:</b></p><ul class="small">${p.next.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}<p class="small muted">${esc(D.AI_CARE)}${p.ages ? ' ' + esc(p.ages) : ''}</p></div>` : '';
+    const ai = p ? `<div class="ai">${copyBox(p.label || 'AI starter prompt', fillPrompt(p.text), 'prompt', false, `${p.next && p.next.length ? `<p class="small"><b>Then try:</b></p><ul class="small">${p.next.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}<p class="small muted">${esc(D.AI_CARE)}${p.ages ? ' ' + esc(p.ages) : ''}</p>`)}</div>` : '';
     const kit = r.kit && r.kit.length ? `<h4 class="mini">Ready to use</h4>${r.kit.map(([lab, text]) => copyBox(lab, text)).join('')}` : '';
-    const more = [r.costNote && `<p><b>Cost:</b> ${r.costNote}</p>`, r.timeNote && `<p><b>Time:</b> ${r.timeNote}</p>`, `<p><b>Risk:</b> ${r.risk}.${g.safety ? ' If the answer to the safety check becomes yes, stop and follow the safety steps.' : ''}</p>`, srcList(r.src)].filter(Boolean).join('');
+    // What the student must have comes before the steps, and stands out when it is what blocks the route.
+    const needNotes = l.notes.filter(([k, t]) => /^You’ll need /.test(t)).map(([k, t]) => t.replace(/^You’ll need /, ''));
+    const notes = l.notes.filter(([k, t]) => !/^You’ll need /.test(t));
+    const need = [l.needs.length ? esc(l.needs.join('; ')) + '.' : '', needNotes.length ? cap(needNotes.join(' and ')) + '.' : '', r.requires ? linkify(r.requires) : ''].filter(Boolean);
+    const more = [`<p><b>You get:</b> ${r.gets}</p>`, r.costNote && `<p><b>Cost:</b> ${r.costNote}</p>`, r.timeNote && `<p><b>Time:</b> ${r.timeNote}</p>`, `<p><b>Risk:</b> ${r.risk}.${g.safety ? ' If the answer to the safety check becomes yes, stop and follow the safety steps.' : ''}</p>`, srcList(r.src)].filter(Boolean).join('');
     return `<details class="${best ? 'best' : 'rt'}" style="--c:${c}"${best ? ` open data-sim="${res.noMatch || res.partial ? 'closest' : 'shortcut'}"` : ''}>
       <summary><span class="kick">${label} <span class="pill p-${l.status}">${STATUS[l.status]}</span>${r.done ? '' : ' <span class="pill p-cond">First step</span>'}</span>
         <span class="${best ? 'h3' : 'h5'}">${r.title}</span>
         <span class="facts"><span>${money(l.cost)}</span> <span>${timeFact(r)}</span> <span>${LEVEL[r.level]}</span>${l.needs.length ? ` <span>Needs: ${l.needs.join('; ')}</span>` : ''}</span></summary>
-      <p class="gets">You get: ${r.gets}</p>
-      ${l.notes.length ? `<ul class="why">${l.notes.map(([k, t]) => `<li class="${k}">${t}</li>`).join('')}</ul>` : ''}
-      ${r.requires ? `<p class="req"><b>You’ll need:</b> ${linkify(r.requires)}</p>` : ''}
+      ${need.length ? `<p class="req${l.needs.length ? ' block' : ''}"><b>${l.needs.length ? 'You need this first' : 'You’ll need'}:</b> ${need.join(' ')}</p>` : ''}
       ${multi ? `<p class="progress" data-progress="${esc(key)}">${done.size} of ${r.steps.length} done · saved on this device</p>` : ''}
       <ol class="steps${multi ? ' check' : ''}" data-key="${esc(key)}">${steps}</ol>
       ${r.check ? `<p class="ok"><b>How you know it worked:</b> ${r.check}${r.done || !r.next ? '' : ` <br><b>Then:</b> ${r.next}`}</p>` : ''}
+      ${notes.length ? `<ul class="why">${notes.map(([k, t]) => `<li class="${k}">${t}</li>`).join('')}</ul>` : ''}
       ${ai}${kit}
       ${r.mistake ? `<p class="small"><b>Common mistake:</b> ${r.mistake}</p>` : ''}
       ${r.tradeoff ? `<p class="small"><b>Trade-off:</b> ${r.tradeoff}</p>` : ''}
-      <details class="more"><summary>Cost, time, risk and sources</summary>${more}</details></details>`;
+      <details class="more"><summary>More: what you get, cost, time, risk and sources</summary>${more}</details></details>`;
   }
 
   function shortcut(view, id, q, missedLink) {
@@ -175,8 +179,11 @@
       if (g.expert) h += `<section class="expert"><h3>Expert’s shortcut</h3><p>${g.expert.tip}</p>${g.expert.skip ? `<p><b>Don’t waste money on</b> ${g.expert.skip}</p>` : ''}${srcList(g.expert.src, 'Source')}</section>`;
       if (g.stuck) h += `<details class="fold"><summary>If you’re stuck</summary><dl class="stuck">${g.stuck.map(([a, b]) => `<dt>${a}</dt><dd>${gloss(linkify(b), g, used)}</dd>`).join('')}</dl>${srcList(g.stuckSrc)}</details>`;
       if (g.handoff) h += `<details class="fold"><summary>Ask ${g.handoff.to} for help</summary><p class="small">Copy this, fill in the brackets, then send it or show it. It saves both of you time.</p>${copyBox('Your summary', g.handoff.text, '', true)}</details>`;
-      let adj = res.stop ? [] : K.adjustments(g, s, found.words).map(a => `<li><b>${a.label}:</b> ${a.route.title}</li>`);
-      if (!adj.length) adj = res.others.filter(l => l.needs.length).map(l => `<li><b>With ${l.needs.join(' and ')}:</b> ${l.r.title}</li>`).slice(0, 3);
+      // Only worth showing once the student has answered something, or when nothing fits yet.
+      const answered = Object.values(st.c).some(v => v != null) || !!st.tools || res.noMatch;
+      let adj = res.stop || !answered ? [] : K.adjustments(g, s, found.words).map(a => `<li><b>${a.label}:</b> ${a.route.title}</li>`);
+      if (!adj.length && answered) adj = res.others.filter(l => l.needs.length).map(l => `<li><b>With ${l.needs.join(' and ')}:</b> ${l.r.title}</li>`).slice(0, 3);
+      adj = adj.slice(0, 2);
       if (adj.length) h += `<div class="adj"><h4>What changes if you adjust</h4><ul>${adj.join('')}</ul></div>`;
       if (res.others.length) h += '<div class="others"><h4 class="sec">Other routes, best first</h4>' + res.others.map((l, i) => routeCard(g, l, false, res, i + 2, used)).join('') + '</div>';
     }
@@ -241,7 +248,7 @@
     const draw = () => {
       // Right under the search bar: one plain line that says what it does. Once set, it shows the answers.
       const set = [st.c.goal != null && label('goal'), st.c.budget != null && label('budget'), st.c.time != null && label('time')].filter(Boolean);
-      const sum = set.length ? `Fitted to you: <b>${set.join(' · ')}</b> <span class="kf-edit">Change</span>` : `Fit results to your goal, budget and time <span class="kf-edit">Open</span>`;
+      const sum = set.length ? `Fitted to you: <b>${set.join(' · ')}</b> <span class="kf-edit">Change</span>` : `Fit results to your goal, budget and time <span class="kf-edit">Choose</span>`;
       box.innerHTML = `<details class="kf-sit kf-fit"><summary>${sum}</summary>
         <div class="fit-body">` +
         Object.entries(CTL).filter(([k]) => k !== 'skill').map(([k, c]) => `<fieldset class="q"><legend>${c.label}</legend><div class="chips">${c.opts.map(([lab, val, n]) => `<button type="button" class="chip" data-control="${k}" data-value="${val}" aria-pressed="${st.c[k] === n}">${lab}</button>`).join('')}${k === 'budget' && st.c.budget != null && !c.opts.some(o => o[2] === st.c.budget) ? `<button type="button" class="chip" data-control="budget" data-value="typed" aria-pressed="true">$${st.c.budget}</button>` : ''}</div></fieldset>`).join('') +
