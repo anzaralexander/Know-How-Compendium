@@ -28,10 +28,15 @@ main:focus { outline: none; }
 .hero h1 { font-size: clamp(24px, 4vw, 32px); margin: 0 0 4px; }
 .tagline { color: var(--muted); margin: 0; }
 /* Search stays reachable after scrolling (students asked for this). */
-#search-form { display: flex; gap: 8px; position: sticky; top: 0; z-index: 20; background: var(--bg); padding: 10px 0; margin: 0 0 14px; }
-#q { flex: 1; font-size: 17px; padding: 12px 16px; border: 1px solid #c9c9ce; border-radius: 999px; }
+#search-form { display: flex; flex-wrap: wrap; gap: 8px; position: sticky; top: 0; z-index: 20; background: var(--bg); padding: 10px 0; margin: 0 0 14px; }
+#q { flex: 1 1 0; min-width: 0; font-size: 17px; padding: 12px 16px; border: 1px solid #c9c9ce; border-radius: 999px; }
 #q:focus { outline: 3px solid #b9d1f5; border-color: var(--accent); }
-#search-form button { font-size: 16px; padding: 0 20px; border: 0; border-radius: 999px; background: var(--accent); color: #fff; cursor: pointer; }
+/* One short line under the pinned search bar: always visible, never covers the page. */
+.fb-top { flex-basis: 100%; margin: 0; padding: 0 6px; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fb-top a { color: var(--accent); }
+.fb-top .short { display: none; }
+@media (max-width: 520px) { .fb-top .long { display: none; } .fb-top .short { display: inline; } }
+#search-form button { flex: none; font-size: 16px; padding: 0 20px; border: 0; border-radius: 999px; background: var(--accent); color: #fff; cursor: pointer; }
 
 .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 8px 0 28px; }
 .tile { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 16px 8px; border: 1px solid var(--line); border-radius: var(--radius); color: var(--ink); text-decoration: none; text-align: center; }

@@ -238,6 +238,14 @@
     else if (h.startsWith('e/')) entry(h.slice(2));
     else home();
     document.body.classList.toggle('is-home', !h);
+    // Pinned feedback line: on every page except the homepage, pre-filled with the current search.
+    const top = document.getElementById('fb-top');
+    if (top && C.missedSearchFormUrl) {
+      const q = input.value.trim() || lastQ || document.title.split(' · ')[0];
+      top.hidden = !h;
+      const url = esc(C.missedSearchFormUrl.replace('{q}', encodeURIComponent(q)));
+      top.innerHTML = `<span class="long">Didn't find what you needed? <a href="${url}" target="_blank" rel="noopener">Tell us what you searched for</a>. It's anonymous.</span><span class="short">Didn't find it? <a href="${url}" target="_blank" rel="noopener">Tell us</a> (anonymous).</span>`;
+    }
     window.scrollTo(0, 0);
   }
   form.addEventListener('submit', ev => {
