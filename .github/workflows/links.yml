@@ -1,0 +1,37 @@
+# Every Monday: visit every link in the published entries and keep one GitHub issue,
+# "Broken links", up to date. The issue closes itself when everything works again.
+name: Link check
+
+on:
+  schedule:
+    - cron: '0 12 * * 1'   # Mondays 5 AM Arizona time
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Visit every link
+        run: node tools/check_links.js --out links_report.md
+      - name: Update the "Broken links" issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat links_report.md >> "$GITHUB_STEP_SUMMARY"
+          gh label create broken-links --color d73a4a --description "Found by the weekly link check" 2>/dev/null || true
+          issue=$(gh issue list --label broken-links --state open --json number --jq '.[0].number')
+          problems=$(head -1 links_report.md | grep -oE '[0-9]+ broken, [0-9]+ to check' | grep -oE '[0-9]+' | paste -sd+ | bc)
+          if [ "${problems:-0}" -gt 0 ]; then
+            if [ -n "$issue" ]; then gh issue edit "$issue" --body-file links_report.md
+            else gh issue create --title "Broken links" --label broken-links --body-file links_report.md; fi
+          elif [ -n "$issue" ]; then
+            gh issue close "$issue" --comment "All links work as of $(date -u +%F)."
+          fi

@@ -1,0 +1,14 @@
+{
+  "name": "knowhow-student-simulator",
+  "private": true,
+  "description": "Simulated students that use Know-How Shortcuts in a real browser and grade what they get.",
+  "scripts": {
+    "sim": "node run.js --out runs/latest && node grade.js runs/latest && node report.js runs/latest",
+    "browse": "node run.js --out runs/latest",
+    "packet": "node grade.js runs/latest --packet"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
+    "playwright": "^1.63.0"
+  }
+}

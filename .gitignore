@@ -1,3 +1,7 @@
 _site/
 .DS_Store
 __pycache__/
+simulator/runs/
+simulator/node_modules/
+simulator/package-lock.json
+links_report.md

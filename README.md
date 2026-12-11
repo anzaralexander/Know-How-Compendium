@@ -31,7 +31,17 @@ This repository holds the student website. The master workbook stays the single 
 | `data/choices.csv` | "Which do you mean?" buttons for searches with more than one goal (CHOICES sheet: `search` words separated by `;`, a `choice` label, and 1 to 3 entry `ids`; 2 to 4 choices per search) |
 | `tests/search_tests.csv` | Search test set: each query with the entry IDs that are a full answer, a partial answer, or must not appear in the top 3 |
 | `tests/run.js`, `tests/validate.js` | Search tests and data checks; run automatically on every change |
+| `simulator/` | Simulated students: AI testers that use the site and grade it (see `simulator/README.md`) |
+| `tools/check_links.js` | Link checker used by the weekly link check |
 | `vendor/minisearch.js` | Search library (MiniSearch 7.2.0, MIT license) |
+
+## Automatic checks
+
+| Check | When | Where to see it | Needs |
+| --- | --- | --- | --- |
+| Data check and search tests | Every pull request and every change to main | Green check or red X on the pull request / Actions tab | Nothing |
+| Link check | Mondays, 5 AM Arizona time | An issue called "Broken links" (closes itself when all links work) | Nothing |
+| Simulated students | Mondays 6 AM, pull requests that change content or search, or on demand | Actions > Simulated students; a comment on the pull request | `ANTHROPIC_API_KEY` secret (see `simulator/README.md`) |
 
 ## Status
 

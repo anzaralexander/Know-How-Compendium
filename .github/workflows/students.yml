@@ -1,0 +1,64 @@
+# Simulated students: 32 AI testers use the site in a real browser and grade what they get.
+# Runs every Monday, on pull requests that change content or search, and on demand
+# (Actions tab > Simulated students > Run workflow).
+# Grading needs the repository secret ANTHROPIC_API_KEY. Without it, the students still
+# browse the site and the screenshots are saved, but nothing is graded and nothing is billed.
+# Cost: about $2 per run with Claude Opus 5.5.
+name: Simulated students
+
+on:
+  schedule:
+    - cron: '0 13 * * 1'   # Mondays 6 AM Arizona time
+  pull_request:
+    paths: ['data/**', 'js/**', 'index.html', 'css/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: students-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  students:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: simulator
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install the browser and tools
+        run: npm install --no-audit --no-fund && npx playwright install --with-deps chromium
+      - name: Students use the site
+        run: node run.js --site .. --out runs/latest
+      - name: Grade and write the report
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            msg="Grading skipped: the ANTHROPIC_API_KEY secret is not set yet. The students browsed the site and the screenshots are saved, but nothing was graded. See simulator/README.md to add the key."
+            echo "::notice::$msg"
+            echo "$msg" > runs/latest/report.md
+          else
+            node grade.js runs/latest && node report.js runs/latest
+          fi
+          cat runs/latest/report.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: student-report
+          path: simulator/runs/latest
+          retention-days: 30
+      - name: Post the result on the pull request
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          { echo "**Simulated students** ([full report and screenshots](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}))"; echo; awk '/^## Checklist/{exit} {print}' runs/latest/report.md; } > comment.md
+          gh pr comment ${{ github.event.pull_request.number }} --body-file comment.md

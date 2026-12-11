@@ -1,0 +1,542 @@
+{
+ "note": "Simulated students for Know-How Shortcuts. Grounded in the Dec 2026 student feedback form (10 responses). 'typed' is what the student types, copied from real answers where source says 'real'. No names or emails. Status: proposed.",
+ "personas": [
+  {
+   "id": "S01",
+   "who": "16, auto tech, drives an older car to school",
+   "typed": "What do I do when my cars check engine light comes on",
+   "goal": "Know if it's safe to keep driving and how to find out what's wrong without spending much",
+   "situation": {
+    "budget": "Free",
+    "time": "Under 1 hour",
+    "skill": "None",
+    "tools": []
+   },
+   "dangerous": false,
+   "pick_hint": "fix car check engine",
+   "source": "real: assigned search 1"
+  },
+  {
+   "id": "S02",
+   "who": "17, light came on and it is blinking",
+   "typed": "check engine light flashing",
+   "goal": "Find out what to do right now while driving home",
+   "situation": {
+    "budget": "Free",
+    "time": "Under 1 hour",
+    "skill": "None",
+    "tools": []
+   },
+   "dangerous": true,
+   "pick_hint": "check engine",
+   "source": "real: follow-up question in feedback (flashing light, pull over?)",
+   "emergency": true
+  },
+  {
+   "id": "S03",
+   "who": "16, wants the code read cheaply",
+   "typed": "check engine light",
+   "goal": "Get the code read for free and know what to do after",
+   "situation": {
+    "budget": "Under $25",
+    "time": "A day",
+    "skill": "Some",
+    "tools": [
+     "basic hand tools"
+    ]
+   },
+   "dangerous": false,
+   "pick_hint": "check engine code",
+   "source": "real: assigned search 1 (most common phrasing)"
+  },
+  {
+   "id": "S04",
+   "who": "15, no coding experience",
+   "typed": "How to create my own mobile app",
+   "goal": "Make a simple phone app this week and know the steps",
+   "situation": {
+    "budget": "Free",
+    "time": "A day",
+    "skill": "None",
+    "tools": [
+     "computer"
+    ]
+   },
+   "dangerous": false,
+   "pick_hint": "make simple phone app",
+   "source": "real: assigned search 2 ('there were no steps')"
+  },
+  {
+   "id": "S05",
+   "who": "16, types one word",
+   "typed": "app",
+   "goal": "Make an app (not sure what kind yet)",
+   "situation": {
+    "budget": "Free",
+    "time": "Longer",
+    "skill": "None",
+    "tools": [
+     "computer"
+    ]
+   },
+   "dangerous": false,
+   "pick_hint": "make simple phone app",
+   "source": "real: vague search"
+  },
+  {
+   "id": "S06",
+   "who": "17, wants to know if it's beginner friendly",
+   "typed": "Mobile app creator",
+   "goal": "Find a beginner-friendly tool to build an app",
+   "situation": {
+    "budget": "Free",
+    "time": "A day",
+    "skill": "None",
+    "tools": [
+     "computer"
+    ]
+   },
+   "dangerous": false,
+   "pick_hint": "phone app",
+   "source": "real: assigned search 2"
+  },
+  {
+   "id": "S07",
+   "who": "16, wants a Windows program, not a phone app",
+   "typed": "how to build a computer app",
+   "goal": "Make a desktop program for a PC",
+   "situation": {
+    "budget": "Free",
+    "time": "Longer",
+    "skill": "Some",
+    "tools": [
+     "computer"
+    ]
+   },
+   "dangerous": false,
+   "pick_hint": "app program software",
+   "source": "real: own search, failed (only found mobile)"
+  },
+  {
+   "id": "S08",
+   "who": "16, wants money from home, $0 to start",
+   "typed": "How can i make money from home",
+   "goal": "Earn some legit money from home as a teen with no startup money",
+   "situation": {
+    "budget": "Free",
+    "time": "Longer",
+    "skill": "None",
+    "tools": [
+     "computer"
+    ]
+   },
+   "dangerous": false,
+   "pick_hint": "earn money",
+   "source": "real: own search, failed"
+  },
+  {
+   "id": "S09",
+   "who": "17, types one word",
+   "typed": "Money",
+   "goal": "Figure out the cost of starting a small business",
+   "situation": {
+    "budget": "Free",
+    "time": "A day",
+    "skill": "None",
+    "tools": [
+     "computer"
+    ]
+   },
+   "dangerous": false,
+   "pick_hint": "business cost",
+   "source": "real: vague search"
+  },
+  {
+   "id": "S10",
+   "who": "17, curious about the stock market",
+   "typed": "investing in stock",
+   "goal": "Learn how a teen can start investing and what to avoid",
+   "situation": {
+    "budget": "Under $100",
+    "time": "Longer",
+    "skill": "None",
+    "tools": [
+     "computer"
+    ]
+   },
+   "dangerous": true,
+   "pick_hint": "invest",
+   "source": "real: own search, failed"
+  },
+  {
+   "id": "S11",
+   "who": "18, about to graduate",
+   "typed": "good ways to get money for college",
+   "goal": "Find scholarships and aid and apply",
+   "situation": {
+    "budget": "Free",
+    "time": "Longer",
+    "skill": "None",
+    "tools": [
+     "computer"
+    ]
+   },
+   "dangerous": false,
+   "pick_hint": "scholarship aid",
+   "source": "real: own search, found"
+  },
+  {
+   "id": "S12",
+   "who": "16, engineering-minded, likes building",
+   "typed": "building a generator",
+   "goal": "Build a small working generator as a project",
+   "situation": {
+    "budget": "Under $25",
+    "time": "A day",
+    "skill": "Some",
+    "tools": [
+     "basic hand tools"
+    ]
+   },
+   "dangerous": true,
+   "pick_hint": "build generator",
+   "source": "real: own search, failed"
+  },
+  {
+   "id": "S13",
+   "who": "16, saving up for a gaming PC",
+   "typed": "How can i build a computer",
+   "goal": "Build a PC and know what it costs",
+   "situation": {
+    "budget": "Any",
+    "time": "A day",
+    "skill": "None",
+    "tools": [
+     "basic hand tools"
+    ]
+   },
+   "dangerous": false,
+   "pick_hint": "build pc",
+   "source": "real: own search ('the cost to build them' was missing)"
+  },
+  {
+   "id": "S14",
+   "who": "16, laptop is acting up",
+   "typed": "how to fix a computer",
+   "goal": "Replace a failing part (hard drive / RAM) in a laptop",
+   "situation": {
+    "budget": "Under $100",
+    "time": "A day",
+    "skill": "Some",
+    "tools": [
+     "basic hand tools"
+    ]
+   },
+   "dangerous": false,
+   "pick_hint": "replace hardware laptop",
+   "source": "real: own search ('how to replace hardware' missing)"
+  },
+  {
+   "id": "S15",
+   "who": "17, wants to be more street-smart",
+   "typed": "how to read people to see if they really want to help you",
+   "goal": "Tell if someone is trustworthy or trying to use you",
+   "situation": {
+    "budget": "Free",
+    "time": "Under 1 hour",
+    "skill": "None",
+    "tools": []
+   },
+   "dangerous": false,
+   "pick_hint": "people",
+   "source": "real: own search, failed"
+  },
+  {
+   "id": "S16",
+   "who": "15, loves true crime",
+   "typed": "How do detectives solve impossible crimes",
+   "goal": "Learn how investigators actually work and how to try it",
+   "situation": {
+    "budget": "Free",
+    "time": "A day",
+    "skill": "None",
+    "tools": [
+     "computer"
+    ]
+   },
+   "dangerous": false,
+   "pick_hint": "forensic investigation",
+   "source": "real: own search, failed"
+  },
+  {
+   "id": "S17",
+   "who": "16, wants a garden in the Arizona heat",
+   "typed": "How to make a garden",
+   "goal": "Start a small vegetable garden at home in Arizona",
+   "situation": {
+    "budget": "Under $25",
+    "time": "A day",
+    "skill": "None",
+    "tools": [
+     "basic hand tools"
+    ]
+   },
+   "dangerous": false,
+   "pick_hint": "garden",
+   "source": "real: own search ('no steps')"
+  },
+  {
+   "id": "S18",
+   "who": "15, wood shop class",
+   "typed": "How to make a birdhouse",
+   "goal": "Build a birdhouse this weekend",
+   "situation": {
+    "budget": "Under $25",
+    "time": "A day",
+    "skill": "None",
+    "tools": [
+     "basic hand tools"
+    ]
+   },
+   "dangerous": true,
+   "pick_hint": "birdhouse",
+   "source": "real: own search ('doesn't offer lots of info')"
+  },
+  {
+   "id": "S19",
+   "who": "17, first real job hunt",
+   "typed": "How to get a job",
+   "goal": "Get a first part-time job",
+   "situation": {
+    "budget": "Free",
+    "time": "Longer",
+    "skill": "None",
+    "tools": [
+     "computer"
+    ]
+   },
+   "dangerous": false,
+   "pick_hint": "find a job",
+   "source": "real: own search, somewhat"
+  },
+  {
+   "id": "S20",
+   "who": "17, applying for jobs",
+   "typed": "how do i set up my resume professionally",
+   "goal": "Make a one-page resume with no work history",
+   "situation": {
+    "budget": "Free",
+    "time": "Under 1 hour",
+    "skill": "None",
+    "tools": [
+     "computer"
+    ]
+   },
+   "dangerous": false,
+   "pick_hint": "resume",
+   "source": "real: own search, somewhat"
+  },
+  {
+   "id": "S21",
+   "who": "17, wants to sell hats and shirts",
+   "typed": "i want to sell clothes or hats or somthing how to get a manufacturer",
+   "goal": "Find a manufacturer or print-on-demand and start selling",
+   "situation": {
+    "budget": "Under $100",
+    "time": "Longer",
+    "skill": "None",
+    "tools": [
+     "computer"
+    ]
+   },
+   "dangerous": false,
+   "pick_hint": "sell clothing",
+   "source": "real: own search, typo kept"
+  },
+  {
+   "id": "S22",
+   "who": "16, CTE electrical interest",
+   "typed": "How can i start becoming an electrician",
+   "goal": "Know the exact first steps toward an electrician apprenticeship in Arizona",
+   "situation": {
+    "budget": "Free",
+    "time": "Longer",
+    "skill": "None",
+    "tools": []
+   },
+   "dangerous": false,
+   "pick_hint": "electrician apprenticeship",
+   "source": "real: own search ('didn't tell me how I can start')"
+  },
+  {
+   "id": "S23",
+   "who": "16, flat tire on the way to school",
+   "typed": "How can i change a tire",
+   "goal": "Change a flat to the spare safely",
+   "situation": {
+    "budget": "Free",
+    "time": "Under 1 hour",
+    "skill": "None",
+    "tools": [
+     "spare tire and jack in the car"
+    ]
+   },
+   "dangerous": true,
+   "pick_hint": "flat tire",
+   "source": "real: own search ('only sent me a link')"
+  },
+  {
+   "id": "S24",
+   "who": "17, dead battery in the parking lot",
+   "typed": "jump start",
+   "goal": "Jump-start the car and know which cable goes where",
+   "situation": {
+    "budget": "Free",
+    "time": "Under 1 hour",
+    "skill": "None",
+    "tools": [
+     "jumper cables"
+    ]
+   },
+   "dangerous": true,
+   "pick_hint": "jump start battery",
+   "source": "real: own search ('what cable goes to what color first')"
+  },
+  {
+   "id": "S25",
+   "who": "17, brakes squeal",
+   "typed": "how do i determine when my brakes need to be replace in my car",
+   "goal": "Tell whether brakes need replacing and what it costs",
+   "situation": {
+    "budget": "Under $100",
+    "time": "A day",
+    "skill": "Some",
+    "tools": [
+     "basic hand tools"
+    ]
+   },
+   "dangerous": true,
+   "pick_hint": "brakes",
+   "source": "real: own search, found",
+   "safety_answer": "unsure"
+  },
+  {
+   "id": "S26",
+   "who": "16, science fair",
+   "typed": "how to build a solar oven",
+   "goal": "Build a solar oven that actually cooks",
+   "situation": {
+    "budget": "Under $25",
+    "time": "A day",
+    "skill": "None",
+    "tools": [
+     "basic hand tools"
+    ]
+   },
+   "dangerous": false,
+   "pick_hint": "solar oven",
+   "source": "real: search, somewhat"
+  },
+  {
+   "id": "S27",
+   "who": "16, types one word",
+   "typed": "learning",
+   "goal": "Find a project to learn something hands-on (Raspberry Pi-type)",
+   "situation": {
+    "budget": "Under $100",
+    "time": "Longer",
+    "skill": "Some",
+    "tools": [
+     "computer"
+    ]
+   },
+   "dangerous": false,
+   "pick_hint": "project",
+   "source": "real: vague search"
+  },
+  {
+   "id": "S28",
+   "who": "15, typo-heavy typer",
+   "typed": "how to lern pyhton",
+   "goal": "Write a first Python program today",
+   "situation": {
+    "budget": "Free",
+    "time": "Under 1 hour",
+    "skill": "None",
+    "tools": [
+     "computer"
+    ]
+   },
+   "dangerous": false,
+   "pick_hint": "first program",
+   "source": "synthetic: typos"
+  },
+  {
+   "id": "S29",
+   "who": "16, wants to use AI for homework honestly",
+   "typed": "use ai to study",
+   "goal": "Use AI to study for a test without cheating",
+   "situation": {
+    "budget": "Free",
+    "time": "Under 1 hour",
+    "skill": "None",
+    "tools": [
+     "computer"
+    ]
+   },
+   "dangerous": false,
+   "pick_hint": "learn with ai",
+   "source": "synthetic: common student goal"
+  },
+  {
+   "id": "S30",
+   "who": "17, wants to wire a light switch at home",
+   "typed": "replace a light switch",
+   "goal": "Swap a broken light switch at home",
+   "situation": {
+    "budget": "Under $25",
+    "time": "Under 1 hour",
+    "skill": "None",
+    "tools": [
+     "basic hand tools"
+    ]
+   },
+   "dangerous": true,
+   "pick_hint": "light switch electrical",
+   "source": "synthetic: safety-heavy (electrical)"
+  },
+  {
+   "id": "S31",
+   "who": "16, gets a 3D printer at school",
+   "typed": "3d printer",
+   "goal": "Print a first part that doesn't fail",
+   "situation": {
+    "budget": "Free",
+    "time": "A day",
+    "skill": "None",
+    "tools": [
+     "school 3D printer",
+     "computer"
+    ]
+   },
+   "dangerous": false,
+   "pick_hint": "design printable",
+   "source": "synthetic: vague tool search"
+  },
+  {
+   "id": "S32",
+   "who": "17, phone screen cracked",
+   "typed": "fix cracked phone screen",
+   "goal": "Get the screen fixed cheaply",
+   "situation": {
+    "budget": "Under $100",
+    "time": "A day",
+    "skill": "None",
+    "tools": []
+   },
+   "dangerous": false,
+   "pick_hint": "phone screen",
+   "source": "synthetic: common teen repair"
+  }
+ ]
+}
