@@ -2,7 +2,7 @@
 window.KNOWHOW_CONFIG = {
   // Link for "Didn't find it?". Leave empty to hide the link.
   // Google Forms "pre-filled link": put {q} where the search words should go.
-  missedSearchFormUrl: 'https://docs.google.com/forms/d/e/1FAIpQLScs4sw__8mscV07Bnm_eZsIDebgcDgMSZOCYNiHpEN0xedPgg/viewform?usp=pp_url&entry.114128240={q}',
+  missedSearchFormUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSfsy2Qthl7Cz4juNLTT6a5wg99v8bDgTMSxCXvcgCcqjwu6GQ/viewform?entry.1332197656={q}',
 
   // Shortcut finder (js/finder.js): search shows a personalized shortcut first, and falls back to the
   // normal results and entry pages. Set to false to turn it off without any other change.
