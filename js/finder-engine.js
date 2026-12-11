@@ -130,7 +130,7 @@
     ['How can i make money from home', 'G-0046'], ['How can i build a computer', 'P-0007'], ['how to build a computer app', 'G-0003'], ['how to fix a computer', 'G-0054'],
     ['How to get a job', 'G-0011'], ['how do i determine when my brakes need to be replace in my car', 'G-0045'], ['investing in stock', 'G-0027'],
     ['good ways to get money for college', 'G-0052'], ['jump start', 'G-0043'], ['How can i change a tire', 'G-0066'], ['How can i start becoming an electrician', 'F-0052'],
-    ['How to make a garden', 'G-0026'], ['Money', 'choose'], ['car', 'choose'], ['learning', 'choose'], ['lern to make an app', 'P-0020'], ['chek engine lite', 'G-0044'], ['how to lern pyhton', 'G-0003'], ['how do i make a resume', 'new-resume'], ['how to use ai to study', 'G-0006'], ['how to 3d print something', 'P-0018'], ['how to add ram to my laptop', 'G-0054'], ['replace laptop hard drive', 'G-0054'], ['how to start a business', 'G-0020'], ['how to make a desktop app', 'G-0003'], ['how to start my own buisness', 'G-0020'], ['learn python', 'G-0003'], ['how do i set up my resume professionally', 'new-resume'], ['how to weld', 'G-0049'], ['tire pressure light', 'G-0069'], ['how to grow tomatoes', 'G-0026'], ['my toilet keeps running', 'G-0057'], ['make a video game', 'G-0051'], ['How do detectives solve impossible crimes', 'none'], ['building a generator', 'new-generator'], ['replace a light switch', 'G-0058'], ['fix cracked phone screen', 'new-phone'], ['how to build a solar oven', 'new-solar-oven'], ['How to make a birdhouse', 'new-birdhouse'], ['my outlet is not working', 'G-0058'], ['how to fix my broken iphone screen', 'new-phone']
+    ['How to make a garden', 'G-0026'], ['Money', 'choose'], ['car', 'choose'], ['learning', 'choose'], ['lern to make an app', 'P-0020'], ['chek engine lite', 'G-0044'], ['how to lern pyhton', 'G-0003'], ['how do i make a resume', 'new-resume'], ['how to use ai to study', 'G-0006'], ['how to 3d print something', 'P-0018'], ['how to add ram to my laptop', 'G-0054'], ['replace laptop hard drive', 'G-0054'], ['how to start a business', 'G-0020'], ['how to make a desktop app', 'G-0003'], ['how to start my own buisness', 'G-0020'], ['learn python', 'G-0003'], ['how do i set up my resume professionally', 'new-resume'], ['how to weld', 'G-0049'], ['tire pressure light', 'G-0069'], ['how to grow tomatoes', 'G-0026'], ['my toilet keeps running', 'G-0057'], ['make a video game', 'G-0051'], ['tire pressure light is on', 'G-0069'], ['my car is making a weird noise', 'G-0017'], ['how to build a robot', 'G-0004'], ['how to practice for a job interview', 'G-0002'], ['how to learn welding', 'G-0049'], ['how do i make a game', 'G-0051'], ['How do detectives solve impossible crimes', 'none'], ['building a generator', 'new-generator'], ['replace a light switch', 'G-0058'], ['fix cracked phone screen', 'new-phone'], ['how to build a solar oven', 'new-solar-oven'], ['How to make a birdhouse', 'new-birdhouse'], ['my outlet is not working', 'G-0058'], ['how to fix my broken iphone screen', 'new-phone']
   ];
   const TESTS = [
     { g: 'G-0044', name: 'No answers: best overall', s: {}, expect: { best: 'store', status: 'check' } },
@@ -176,7 +176,6 @@
     { g: 'G-0020', name: 'Search "register an LLC", $100', q: 'register llc', s: { budget: 100, tools: ['computer'] }, expect: { best: 'register', status: 'fits' } },
     { g: 'G-0003', name: 'Search "desktop app": automate route', q: 'make a desktop app', s: { tools: ['computer'] }, expect: { best: 'automate' } },
     { g: 'G-0003', name: 'No answers: CS50P first step', s: {}, expect: { best: 'cs50p' } },
-    { g: 'G-0069', name: 'r17 copy: one route, shown with no answers', s: {}, expect: { best: 'main' } },
     { g: 'G-0058', name: 'Light switch, no answers: simple checks first', s: {}, expect: { best: 'simple' } },
     { g: 'G-0058', name: 'Switch sparks: electrician only', s: { safety: 'yes' }, expect: { best: 'pro', unsafe: 'simple' } },
     { g: 'new-phone', name: 'Cracked screen, $0: protect and back up', s: { budget: 0 }, expect: { best: 'protect' } },
@@ -186,7 +185,17 @@
     { g: 'new-generator', name: 'Wants to power a house: LED project only', s: { safety: 'yes' }, expect: { best: 'coil' } },
     { g: 'new-generator', name: '$0: simulator first', s: { budget: 0, tools: ['computer'] }, expect: { best: 'sim', status: 'fits' } },
     { g: 'new-solar-oven', name: 'Solar oven, under $25', s: { budget: 25 }, expect: { best: 'pizza', status: 'fits' } },
-    { g: 'new-birdhouse', name: 'Unsupervised power tools: kit only', s: { safety: 'yes' }, expect: { best: 'kit', unsafe: 'plans' } }
+    { g: 'new-birdhouse', name: 'Unsupervised power tools: kit only', s: { safety: 'yes' }, expect: { best: 'kit', unsafe: 'plans' } },
+    { g: 'G-0069', name: 'Tire pressure, no gauge, free: tire shop check', s: { budget: 0, tools: [] }, expect: { best: 'shop', status: 'fits' } },
+    { g: 'G-0069', name: 'Owns a gauge: check it yourself', q: 'check tire pressure myself', s: { tools: ['gauge'] }, expect: { best: 'diy' } },
+    { g: 'G-0017', name: 'Car symptom, no answers: write it down first', s: {}, expect: { best: 'manual' } },
+    { g: 'G-0017', name: 'Grinding or overheating: shop only', s: { safety: 'yes' }, expect: { best: 'shop', unsafe: 'diy' } },
+    { g: 'G-0004', name: 'Robot, $0: simulator', s: { budget: 0, tools: ['computer'] }, expect: { best: 'sim', status: 'fits' } },
+    { g: 'G-0004', name: 'Robot, $100, no kit: kit over budget', q: 'buy robot kit', s: { budget: 100, tools: ['computer'] }, expect: { route: 'kit', status: 'over' } },
+    { g: 'G-0051', name: 'Game, never coded: Scratch', s: { exp: 0, tools: ['computer'] }, expect: { best: 'scratch' } },
+    { g: 'G-0049', name: 'Welding unsupervised: supervised class first', s: { safety: 'yes' }, expect: { best: 'class' } },
+    { g: 'G-0049', name: 'Welding, $0: school class', s: { budget: 0 }, expect: { best: 'class', status: 'fits' } },
+    { g: 'G-0002', name: 'Interview, no computer: practice with a person', s: { tools: [] }, expect: { best: 'person', status: 'fits' } }
   ];
   function runSearchTest([q, want]) {
     const r = search(q);
