@@ -33,6 +33,8 @@ jobs:
         run: node tests/run.js --verbose
       - name: Run the shortcut finder tests
         run: node tests/finder.js
+      - name: Check the feedback screening rules
+        run: node feedback/test/run.js
       - name: Package the site
         if: github.event_name != 'pull_request'
         run: |
