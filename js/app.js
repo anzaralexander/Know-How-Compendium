@@ -106,6 +106,7 @@
 
   function results(q, all) {
     // The shortcut finder answers first; anything it can't answer falls through to the normal results below.
+    lastQ = q; // remembered before any redirect, so the feedback form gets what the student typed
     const to = !all && C.finder && window.KHFinder && window.KHFinder.target(q);
     if (to) { location.replace(to); return; }
     setTitle(q);
