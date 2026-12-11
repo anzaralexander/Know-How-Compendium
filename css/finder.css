@@ -2,7 +2,7 @@
 .kf{--kf-red:#e6261f;--kf-blue:#0a5cff;--kf-amber:#ffb400;--kf-green:#00a05a;--kf-mute:var(--muted);--kf-fit:#e3f6ec;--kf-cond:#fff4d6;--kf-no:#eceef1;--kf-stop:#fde8e7;--kf-panel:var(--soft)}
 body:has(.kf-grid) main{max-width:1180px}
 .kf-grid{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:28px;align-items:start}
-.kf .ctl{background:var(--kf-panel);border-radius:14px;padding:16px;position:sticky;top:12px}
+.kf .ctl{background:var(--kf-panel);border-radius:14px;padding:16px;position:sticky;top:76px}
 .kf h2{font-size:22px;line-height:1.2;margin:0 0 8px}
 .kf .chip{color:var(--ink)}
 .kf a.choice{text-decoration:none;color:var(--ink)}
