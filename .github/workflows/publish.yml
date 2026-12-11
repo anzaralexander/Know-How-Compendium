@@ -31,6 +31,8 @@ jobs:
         run: node tests/validate.js
       - name: Run the search tests
         run: node tests/run.js --verbose
+      - name: Run the shortcut finder tests
+        run: node tests/finder.js
       - name: Package the site
         if: github.event_name != 'pull_request'
         run: |
