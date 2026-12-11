@@ -1,4 +1,4 @@
-// Search engine for the Know-How Compendium.
+// Search engine for Know-How Shortcuts.
 // Shared by the website (browser) and the test runner (Node), so the tests
 // measure exactly what students get.
 //
