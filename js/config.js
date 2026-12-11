@@ -8,6 +8,17 @@ window.KNOWHOW_CONFIG = {
   // normal results and entry pages. Set to false to turn it off without any other change.
   finder: true,
 
+  // A light line shown when a search finds nothing. Never shown when the search sounds like an emergency or safety problem.
+  noResultJokes: [
+    'Our robots searched every shelf. They came back with a sandwich, but not this.',
+    'Even our most know-it-all guide shrugged at this one.',
+    'This one stumped us. Rare, but it happens.',
+    'We looked under the couch cushions too. Nothing yet.',
+    'Plot twist: nobody has written this guide yet. Want to tell us about it?',
+  ],
+  // Words that mean "no jokes": the student may be in trouble or danger.
+  noJokeWords: 'fire smoke smoking burn burning gas leak shock shocked spark sparks hurt injured injury bleeding blood emergency 911 police crash accident unsafe danger dangerous poison overdose suicide kill die dying abuse threat scam stolen',
+
   // Release label shown in the footer.
   dataVersion: 'Data: V4 draft r17',
 

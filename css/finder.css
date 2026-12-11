@@ -80,3 +80,14 @@ body:has(.kf-grid) main{max-width:1180px}
 .kf-home h2{font-size:18px;margin:0 0 2px}.kf-home .opt{font-weight:400;color:var(--muted);font-size:15px}
 .kf-home .q{display:inline-block;vertical-align:top;margin:0 18px 8px 0}
 @media(max-width:600px){.kf-home .q{display:block;margin-right:0}.kf-home .chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.kf-home .chip{flex:none}}
+/* Route dropdowns */
+.kf details.best,.kf details.rt{list-style:none}
+.kf details.best>summary,.kf details.rt>summary{cursor:pointer;list-style:none;display:block}
+.kf details>summary::-webkit-details-marker{display:none}
+.kf details.best>summary .h3{display:block;font-size:clamp(22px,3vw,28px);font-weight:800;line-height:1.15;margin:4px 0}
+.kf details.rt>summary .h5{display:block;font-size:17px;font-weight:700;margin:4px 0}
+.kf details>summary .facts{display:block}
+.kf details.rt>summary::after,.kf details.best>summary::after{content:"Show details ▾";font-size:14px;color:var(--accent);font-weight:600}
+.kf details[open].rt>summary::after,.kf details[open].best>summary::after{content:"Hide details ▴"}
+.kf details.rt[open]{padding-bottom:16px}
+p.joke{font-size:18px;margin:0 0 6px}

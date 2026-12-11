@@ -46,6 +46,14 @@
       ${meta ? `<p class="meta">${esc(meta)}</p>` : ''}
     </li>`;
   }
+  // One friendly line for an empty search, picked from config, never for a search that sounds like trouble or danger.
+  function noResultJoke(q) {
+    const jokes = C.noResultJokes || [], stop = new Set(String(C.noJokeWords || '').split(/\s+/));
+    const words = String(q).toLowerCase().split(/[^a-z0-9]+/);
+    if (!jokes.length || words.some(w => stop.has(w))) return '';
+    let h = 0; for (const ch of String(q)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    return `<p class="joke">${esc(jokes[h % jokes.length])}</p>`;
+  }
   function missedLink(q) {
     if (!C.missedSearchFormUrl) return '';
     const url = C.missedSearchFormUrl.replace('{q}', encodeURIComponent(q || ''));
@@ -131,7 +139,7 @@
     } else if (r.mode === 'navigate') {
       html = `<p class="count">Pick a goal to see what's here, or search for a task like <em>fix a flat tire</em> or <em>learn to code</em>.</p>` + tiles();
     } else {
-      html = `<p class="count">Nothing yet for “${esc(q)}”.</p><p>Try one or two key words, such as <em>car</em>, <em>resume</em> or <em>robot</em>, or start from a goal below.</p>` + missedLink(q) + tiles();
+      html = noResultJoke(q) + `<p class="count">Nothing yet for “${esc(q)}”.</p><p>Try one or two key words, such as <em>car</em>, <em>resume</em> or <em>robot</em>, or start from a goal below.</p>` + missedLink(q) + tiles();
     }
     view.innerHTML = html;
   }

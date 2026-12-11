@@ -38,6 +38,7 @@
       D.GUIDES.push({ id: e.id, type: e.type, title: e.title, summary: e.summary || '', converted: true, terms: [...new Set(terms)], items: {}, routes: [] });
     }
     K = root.KH.create(D);
+    buildLinks(entries);
   }
 
   // Where a search should go, or null to show the site's normal results.
@@ -54,6 +55,24 @@
   }
   const hrefFor = (g, q) => g.converted ? '#/e/' + enc(g.id) : '#/s/' + enc(g.id) + '/' + enc(q);
 
+  // ---- Links: any tool, site or resource named in a step becomes a link. ----
+  // Names come from the guides' own LINKS list and from r17 Resource entries (title -> URL).
+  let LINKS = [];
+  const reEsc = t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  function buildLinks(entries) {
+    const m = new Map(Object.entries(D.LINKS || {}));
+    for (const e of entries || []) if (e.type === 'Resource' && e.url && /^https:\/\//.test(e.url) && e.title.length >= 5 && !/[—:(]/.test(e.title) && !m.has(e.title)) m.set(e.title, e.url);
+    LINKS = [...m].sort((a, b) => b[0].length - a[0].length).map(([name, url]) => [name, url, new RegExp('(^|[^A-Za-z0-9])(' + reEsc(name) + ')(?![A-Za-z0-9])')]);
+  }
+  function linkify(text) {
+    const parts = [];
+    let t = text;
+    for (const [name, url, re] of LINKS) {
+      t = t.replace(re, (all, pre, hit) => { parts.push(`<a href="${esc(url)}" target="_blank" rel="noopener">${hit}</a>`); return pre + '\u0000' + (parts.length - 1) + '\u0000'; });
+    }
+    return t.replace(/\u0000(\d+)\u0000/g, (x, i) => parts[+i]);
+  }
+
   // ---- Views ----
   const money = c => !c ? 'Unknown' : c[1] === 0 ? 'Free' : c[0] === c[1] ? '$' + c[0] : '$' + c[0] + '–' + c[1];
   function dur(m) { if (m < 60) return m + ' min'; if (m < 1440) { const h = m / 60; return (h % 1 ? h.toFixed(1) : h) + ' hr'; } if (m < 10080) return Math.round(m / 480) + ' days'; if (m < 43200) return Math.round(m / 10080) + ' wk'; if (m < 525600) return Math.round(m / 43200) + ' mo'; return Math.round(m / 525600) + ' yr'; }
@@ -69,18 +88,18 @@
     h += `<fieldset class="q"><legend>Tools on hand</legend><div class="chips">${tools.map(([k, t]) => `<button type="button" class="chip" data-control="tools" data-value="${k}" aria-pressed="${!!(st.tools && st.tools.includes(k))}">${esc(t.label)}</button>`).join('')}<button type="button" class="chip" data-control="tools" data-value="none" aria-pressed="${!!(st.tools && !st.tools.length)}">None of these</button></div></fieldset>`;
     return h + '<button type="button" class="chip" data-reset="1">Clear my answers</button>';
   }
-  function routeCard(g, l, best, res) {
+  // Every route is a dropdown. The best one is open at the top; the rest follow in rank order, closed.
+  function routeCard(g, l, best, res, rank) {
     const c = COLORS[g.routes.indexOf(l.r)] || 'var(--kf-mute)', r = l.r;
     const pill = `<span class="pill p-${l.status}">${STATUS[l.status]}</span>`;
-    if (!best) return `<div class="rt" style="--c:${c}"><div class="hd"><h5>${r.title}</h5><div>${pill}</div></div>
-      <div class="facts"><span>${r.done ? 'Completes the goal' : 'First step'}</span><span>${money(l.cost)}</span><span>${span(r.time)}</span><span>${LEVEL[r.level]}</span><span>Risk: ${r.risk}</span></div>
-      ${l.needs.length ? `<p><b>What it needs:</b> ${l.needs.join('; ')}</p>` : ''}${r.tradeoff ? `<p>${r.tradeoff}</p>` : ''}
-      <details><summary>Steps and sources</summary>${r.requires ? `<p class="note"><b>Before you start:</b> ${r.requires}</p>` : ''}<ol class="steps">${r.steps.map(x => `<li>${x}</li>`).join('')}</ol>${r.costNote ? `<p class="note"><b>Cost:</b> ${r.costNote}</p>` : ''}${src(r)}</details></div>`;
+    const label = best ? (res.noMatch ? 'Closest option (not a match yet)' : res.partial ? 'Closest match' : 'Your shortcut') : 'Option ' + rank;
     const needMain = l.needs.length ? 'Missing' : !r.tools.length ? 'Nothing extra' : st.tools ? 'You have it' : 'See below';
     const needSub = l.needs.length ? l.needs.join('; ') : toolsOf(g, r).join(', ');
-    return `<article class="best" style="--c:${c}" data-sim="${res.noMatch || res.partial ? 'closest' : 'shortcut'}">
-      <div class="kick">${res.noMatch ? 'Closest option (not a match yet)' : res.partial ? 'Closest match' : 'Your shortcut'} ${pill} <span class="pill ${r.done ? 'p-fits' : 'p-cond'}">${r.done ? 'Completes the goal' : 'First step'}</span></div>
-      <h3>${r.title}</h3><p class="gets">You get: ${r.gets}</p>
+    return `<details class="${best ? 'best' : 'rt'}" style="--c:${c}"${best ? ` open data-sim="${res.noMatch || res.partial ? 'closest' : 'shortcut'}"` : ''}>
+      <summary><span class="kick">${label} ${pill} <span class="pill ${r.done ? 'p-fits' : 'p-cond'}">${r.done ? 'Completes the goal' : 'First step'}</span></span>
+        <span class="${best ? 'h3' : 'h5'}">${r.title}</span>
+        <span class="facts"><span>${money(l.cost)}</span><span>${span(r.time)}</span><span>${LEVEL[r.level]}</span>${l.needs.length ? `<span>Needs: ${l.needs.join('; ')}</span>` : ''}</span></summary>
+      <p class="gets">You get: ${r.gets}</p>
       <div class="metro">
         <div class="stn"><b>Cost</b><i></i><span>${money(l.cost)}</span></div>
         <div class="stn"><b>Time</b><i></i><span>${span(r.time)}</span></div>
@@ -88,14 +107,14 @@
         <div class="stn"><b>You need</b><i></i><span>${needMain}</span><small>${needSub}</small></div>
       </div>
       ${l.notes.length ? `<ul class="why">${l.notes.map(([k, t]) => `<li class="${k}">${t}</li>`).join('')}</ul>` : ''}
-      ${r.requires ? `<p class="req"><b>Before you start:</b> ${r.requires}</p>` : ''}
-      <ol class="steps">${r.steps.map(x => `<li>${x}</li>`).join('')}</ol>
+      ${r.requires ? `<p class="req"><b>Before you start:</b> ${linkify(r.requires)}</p>` : ''}
+      <ol class="steps">${r.steps.map(x => `<li>${linkify(x)}</li>`).join('')}</ol>
       ${r.check ? `<p class="trade" style="background:var(--kf-fit)"><b>How you know it worked:</b> ${r.check}${r.done || !r.next ? '' : ` <br><b>Then:</b> ${r.next}`}</p>` : ''}
       ${r.mistake ? `<p class="note"><b>Common mistake:</b> ${r.mistake}</p>` : ''}
       ${r.tradeoff ? `<p class="trade"><b>Trade-off:</b> ${r.tradeoff}</p>` : ''}
       ${r.costNote ? `<p class="note"><b>Cost:</b> ${r.costNote}</p>` : ''}${r.timeNote ? `<p class="note"><b>Time:</b> ${r.timeNote}</p>` : ''}
       <p class="note"><b>Risk:</b> ${r.risk}.${g.safety ? ' If the answer to the safety check above becomes yes, stop and follow the safety steps.' : ''}</p>
-      ${src(r)}</article>`;
+      ${src(r)}</details>`;
   }
   function shortcut(view, id, q, missedLink) {
     const g = D.GUIDES.find(x => x.id === id);
@@ -113,7 +132,7 @@
       let adj = res.stop ? [] : K.adjustments(g, s, found.words).map(a => `<li><b>${a.label}:</b> ${a.route.title}</li>`);
       if (!adj.length) adj = res.others.filter(l => l.needs.length).map(l => `<li><b>With ${l.needs.join(' and ')}:</b> ${l.r.title}</li>`).slice(0, 3);
       if (adj.length) h += `<div class="adj"><h4>What changes if you adjust</h4><ul>${adj.join('')}</ul></div>`;
-      if (res.others.length) h += '<div class="others"><h4 class="sec">Other routes</h4>' + res.others.map(l => routeCard(g, l, false, res)).join('') + '</div>';
+      if (res.others.length) h += '<div class="others"><h4 class="sec">Other routes, best first</h4>' + res.others.map((l, i) => routeCard(g, l, false, res, i + 2)).join('') + '</div>';
     }
     view.innerHTML = `<div class="kf"><p class="crumbs"><a href="#/all/${enc(q)}">← All results for “${esc(q)}”</a></p><div class="kf-grid"><form class="ctl" onsubmit="return false" aria-label="Your situation">${controls(g)}</form><div class="kf-result" aria-live="polite">${h}</div></div></div>`;
     bind(view, () => shortcut(view, id, q, missedLink));
@@ -146,9 +165,9 @@
     box.className = 'kf kf-home';
     box.setAttribute('aria-label', 'Your situation');
     const draw = () => {
-      box.innerHTML = `<h2>Your situation <span class="opt">(optional)</span></h2><p class="hint">Set these and every shortcut you search for is picked to fit them. Tools are asked once you pick a task. Your answers stay on this device.</p>` +
-        Object.entries(CTL).map(([k, c]) => `<fieldset class="q"><legend>${c.label}</legend><div class="chips">${c.opts.map(([lab, val, n]) => `<button type="button" class="chip" data-control="${k}" data-value="${val}" aria-pressed="${st.c[k] === n}">${lab}</button>`).join('')}${k === 'budget' && st.c.budget != null && !c.opts.some(o => o[2] === st.c.budget) ? `<button type="button" class="chip" data-control="budget" data-value="typed" aria-pressed="true">$${st.c.budget}</button>` : ''}</div></fieldset>`).join('') +
-        (st.c.budget != null || st.c.time != null || st.c.skill != null ? '<button type="button" class="chip" data-reset="1">Clear my answers</button>' : '');
+      box.innerHTML = `<h2>Your situation <span class="opt">(optional)</span></h2><p class="hint">Set these and every shortcut you search for is picked to fit them. Experience and tools are asked once you pick a task. Your answers stay on this device.</p>` +
+        Object.entries(CTL).filter(([k]) => k !== 'skill').map(([k, c]) => `<fieldset class="q"><legend>${c.label}</legend><div class="chips">${c.opts.map(([lab, val, n]) => `<button type="button" class="chip" data-control="${k}" data-value="${val}" aria-pressed="${st.c[k] === n}">${lab}</button>`).join('')}${k === 'budget' && st.c.budget != null && !c.opts.some(o => o[2] === st.c.budget) ? `<button type="button" class="chip" data-control="budget" data-value="typed" aria-pressed="true">$${st.c.budget}</button>` : ''}</div></fieldset>`).join('') +
+        (st.c.budget != null || st.c.time != null ? '<button type="button" class="chip" data-reset="1">Clear my answers</button>' : '');
     };
     box.addEventListener('click', e => {
       const t = e.target.closest('button'); if (!t) return;
@@ -162,5 +181,5 @@
     draw();
     view.prepend(box);
   }
-  root.KHFinder = { init, target, shortcut, choose, homePanel };
+  root.KHFinder = { init, target, shortcut, choose, homePanel, linkify, links: () => LINKS };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
