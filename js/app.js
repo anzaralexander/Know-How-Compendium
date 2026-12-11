@@ -77,6 +77,7 @@
     const pop = C.popular.map(id => index.byId.get(id)).filter(Boolean);
     view.innerHTML = tiles() + (pop.length ? `<section class="popular"><h2>Popular starting points</h2><ul class="plain">${pop.map(e =>
       `<li><a href="#/e/${esc(e.id)}">${esc(e.title)}</a></li>`).join('')}</ul></section>` : '');
+    if (C.finder && window.KHFinder) window.KHFinder.homePanel(view); // budget, time and experience, before the search
   }
 
   const choicesFor = q => S.choicesFor(choices, q);

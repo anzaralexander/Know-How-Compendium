@@ -1,6 +1,6 @@
 /* Shortcut finder (PROPOSED). Styles are scoped to .kf so the rest of the site is unchanged. */
 .kf{--kf-red:#e6261f;--kf-blue:#0a5cff;--kf-amber:#ffb400;--kf-green:#00a05a;--kf-mute:var(--muted);--kf-fit:#e3f6ec;--kf-cond:#fff4d6;--kf-no:#eceef1;--kf-stop:#fde8e7;--kf-panel:var(--soft)}
-body:has(.kf) main{max-width:1180px}
+body:has(.kf-grid) main{max-width:1180px}
 .kf-grid{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:28px;align-items:start}
 .kf .ctl{background:var(--kf-panel);border-radius:14px;padding:16px;position:sticky;top:12px}
 .kf h2{font-size:22px;line-height:1.2;margin:0 0 8px}
@@ -76,3 +76,7 @@ body:has(.kf) main{max-width:1180px}
 .kf .stn b{height:auto}
 .kf .best{padding:16px}
 .kf .metro::before{transform-origin:left;animation:draw .5s ease-out}
+.kf-home{background:var(--kf-panel);border-radius:14px;padding:14px 16px;margin:0 0 24px;text-align:left}
+.kf-home h2{font-size:18px;margin:0 0 2px}.kf-home .opt{font-weight:400;color:var(--muted);font-size:15px}
+.kf-home .q{display:inline-block;vertical-align:top;margin:0 18px 8px 0}
+@media(max-width:600px){.kf-home .q{display:block;margin-right:0}.kf-home .chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.kf-home .chip{flex:none}}

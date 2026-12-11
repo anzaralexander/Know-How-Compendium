@@ -139,5 +139,28 @@
       save(); rerender();
     });
   }
-  root.KHFinder = { init, target, shortcut, choose };
+  // Homepage panel: students can set budget, time and experience before they search. Tools depend on the task,
+  // so they're asked on the shortcut page. Everything stays optional.
+  function homePanel(view) {
+    const box = document.createElement('section');
+    box.className = 'kf kf-home';
+    box.setAttribute('aria-label', 'Your situation');
+    const draw = () => {
+      box.innerHTML = `<h2>Your situation <span class="opt">(optional)</span></h2><p class="hint">Set these and every shortcut you search for is picked to fit them. Tools are asked once you pick a task. Your answers stay on this device.</p>` +
+        Object.entries(CTL).map(([k, c]) => `<fieldset class="q"><legend>${c.label}</legend><div class="chips">${c.opts.map(([lab, val, n]) => `<button type="button" class="chip" data-control="${k}" data-value="${val}" aria-pressed="${st.c[k] === n}">${lab}</button>`).join('')}${k === 'budget' && st.c.budget != null && !c.opts.some(o => o[2] === st.c.budget) ? `<button type="button" class="chip" data-control="budget" data-value="typed" aria-pressed="true">$${st.c.budget}</button>` : ''}</div></fieldset>`).join('') +
+        (st.c.budget != null || st.c.time != null || st.c.skill != null ? '<button type="button" class="chip" data-reset="1">Clear my answers</button>' : '');
+    };
+    box.addEventListener('click', e => {
+      const t = e.target.closest('button'); if (!t) return;
+      if (t.dataset.reset) { st.c = { budget: null, time: null, skill: null }; st.tools = null; st.safety = {}; }
+      else {
+        const k = t.dataset.control, v = t.dataset.value, on = t.getAttribute('aria-pressed') === 'true';
+        if (v === 'typed') st.c.budget = null; else { const opt = CTL[k].opts.find(o => o[1] === v); st.c[k] = on ? null : opt[2]; }
+      }
+      save(); draw();
+    });
+    draw();
+    view.prepend(box);
+  }
+  root.KHFinder = { init, target, shortcut, choose, homePanel };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
